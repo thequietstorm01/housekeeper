@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housekeeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3c4f7d; line-height: 1.6; padding: 48px 20px 64px; background:
+    radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.45), transparent 60%),
+    radial-gradient(700px 500px at 85% 25%, rgba(232,168,200,.40), transparent 60%),
+    radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.45), transparent 60%),
+    linear-gradient(#f2f6ff, #e4ebff); background-attachment: fixed; }
+  header, main { max-width: 430px; margin: 0 auto; }
+  .kicker { display: inline-block; background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 16px rgba(122,155,216,.14); border-radius: 999px; padding: 5px 14px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #7c8fb8; }
+  h1 { font-family: Comfortaa, sans-serif; font-size: 56px; letter-spacing: -.01em; margin: 12px 0 4px; background: linear-gradient(100deg, #7a9bd8 20%, #ffffff 45%, #b9a7e6 60%, #7a9bd8 80%); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
+  @keyframes shimmer { to { background-position: 200% 0; } }
+  .sub { color: #7c8fb8; margin-top: 0; font-size: 17px; }
+  .card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42)); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); border: 1px solid rgba(255,255,255,.85); border-radius: 28px; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 18px 44px rgba(122,155,216,.20); padding: 24px; margin-top: 18px; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%); transform: translateX(-120%); animation: sheen 9s ease-in-out infinite; pointer-events: none; }
+  @keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  .tag { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .tag-house { background: #e7def7; } .tag-maven { background: #f9e3ee; } .tag-self { background: #d8efe9; }
+  .card h2 { font-family: Comfortaa, sans-serif; font-size: 24px; margin: 12px 0 4px; }
+  .card p { color: #7c8fb8; margin: 4px 0; }
+  .row { display: flex; gap: 10px; margin-top: 16px; }
+  button { border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 11px 24px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; background: linear-gradient(160deg, #d99ab6, #c980a0); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 20px rgba(201,128,160,.35); transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+  button:active { transform: scale(.94); }
+  button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) saturate(1.5); color: #3c4f7d; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px rgba(122,155,216,.16); }
+  .status { color: #3f9a88; font-weight: 700; min-height: 24px; }
+.segmented { display: flex; gap: 4px; background: rgba(255,255,255,.45); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; padding: 4px; margin-top: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 24px rgba(122,155,216,.16); }
+.segmented button { flex: 1; background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 0; }
+.segmented button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }
+.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 6px; background: rgba(255,255,255,.5); backdrop-filter: blur(24px) saturate(1.8); border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 44px rgba(122,155,216,.28); }
+.dock button { background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 20px; }
+.dock button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Housekeeper</p>
+  <h1>Today</h1>
+  <p class="sub" id="dateline"></p>
+  <div class="segmented" id="capacity">
+  <button data-cap="couch">Couch</button>
+  <button data-cap="slow" class="active">Slow</button>
+  <button data-cap="standard">Standard</button>
+</div>
+</header>
+<main id="flow"></main> <nav class="dock">
+  <button class="active">Today</button>
+  <button>Rooms</button>
+  <button>Routines</button>
+  <button>Gate</button>
+</nav> <script>
+  const moves = [
+    { id: "counter", tag: "house", title: "Clear one kitchen-counter spot",
+      sizes: { couch: "Move 3 things off the counter.", slow: "60 seconds clearing one spot.", standard: "Clear and wipe the whole counter run." } },
+    { id: "dim", tag: "self", title: "Dim and quiet, no phone",
+      sizes: { couch: "Dim one light, phone face-down.", slow: "60 seconds dim and quiet, no phone.", standard: "Ten minutes low light, no screens, just breathe." } }
+  ];
+
+  const today = new Date();
+  const dayKey = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
+  document.getElementById("dateline").textContent =
+    today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) +
+    " · What's next, sized to your capacity. Couch counts.";
+
+  let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
+  const flow = document.getElementById("flow");
+
+  function logClosure(move, choice) {
+    const log = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
+    log.push({ day: dayKey, move: move.id, tag: move.tag, choice: choice, capacity: capacity, hour: new Date().getHours() });
+    localStorage.setItem("housekeeper-log", JSON.stringify(log));
+  }
+
+  function render() {
+    flow.innerHTML = "";
+    moves.forEach(function (move) {
+      const card = document.createElement("section");
+      card.className = "card";
+      card.innerHTML =
+        '<span class="tag tag-' + move.tag + '">' + move.tag + "</span>" +
+        "<h2>" + move.title + "</h2>" +
+        "<p>" + move.sizes[capacity] + "</p>" +
+        '<div class="row">' +
+        '<button data-choice="done">Done</button>' +
+        '<button class="ghost" data-choice="couch">Couch</button>' +
+        '<button class="ghost" data-choice="skip">Skip</button>' +
+        "</div>" +
+        '<p class="status"></p>';
+
+      const status = card.querySelector(".status");
+      const saved = localStorage.getItem("housekeeper-" + dayKey + "-" + move.id);
+      if (saved) status.textContent = "Closed: " + saved + ".";
+
+      card.querySelectorAll("button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          localStorage.setItem("housekeeper-" + dayKey + "-" + move.id, btn.dataset.choice);
+          logClosure(move, btn.dataset.choice);
+          status.textContent = "Closed: " + btn.dataset.choice + ".";
+        });
+      });
+
+      flow.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll("#capacity button").forEach(function (btn) {
+    btn.classList.toggle("active", btn.dataset.cap === capacity);
+    btn.addEventListener("click", function () {
+      capacity = btn.dataset.cap;
+      localStorage.setItem("housekeeper-capacity", capacity);
+      document.querySelectorAll("#capacity button").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      render();
+    });
+  });
+
+  render();
+</script>    
+</body>
+</html>
