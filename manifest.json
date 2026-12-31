@@ -1,0 +1,12 @@
+{
+  "name": "Housekeeper",
+  "short_name": "Housekeeper",
+  "description": "Structure, order, fairness, relief. Prism speaks first.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#e4ebff",
+  "theme_color": "#b9a7e6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
