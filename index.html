@@ -50,6 +50,11 @@ input[type="text"]::placeholder { color: #7c8fb8; }
   <p class="kicker">Housekeeper</p>
   <h1 id="viewTitle">Today</h1>
   <p class="sub" id="dateline"></p>
+  <div class="segmented" id="person">
+    <button data-person="cortney" class="active">Cortney</button>
+    <button data-person="aaron">Aaron</button>
+    <button data-person="maven">Maven</button>
+  </div>
   <div class="segmented" id="capacity">
     <button data-cap="couch">Couch</button>
     <button data-cap="slow" class="active">Slow</button>
@@ -183,6 +188,7 @@ document.getElementById("dateline").textContent =
 let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
 let view = "today";
 let person = "all";
+let who = localStorage.getItem("housekeeper-who") || "cortney";
 const flow = document.getElementById("flow");
 
 // Saturday alternation: Week A Aaron, Week B Cortney. Tap to correct.
@@ -269,8 +275,8 @@ function dutyCard(duty, keyPrefix) {
 
 let stayTimer = null;
 
-// ---------- Jarvis mode: proactive voice, on your schedule ----------
-const jarvisLines = {
+// ---------- Prism mode: proactive voice, on your schedule ----------
+const prismLines = {
   morning: [
     "Good morning, Storm. Structure, order, fairness, relief. Water first, then we move.",
     "Morning. Yesterday dissolved. Today is sized to your capacity. Couch counts.",
@@ -304,7 +310,7 @@ function housekeeperRead() {
   const duty = duties.filter(function (d) { return d.day === today.getDay(); })[0];
   return { checks: checks, open: open, closed: closed, lowDay: lowDay, tomorrow: tomorrow, nextRepair: nextRepair, duty: duty };
 }
-function jarvisSay(kind) {
+function prismSay(kind) {
   const read = housekeeperRead();
   let line = null;
   if (kind === "morning") {
@@ -321,13 +327,13 @@ function jarvisSay(kind) {
       (read.tomorrow ? "Tomorrow first: " + read.tomorrow + ". " : "Name tomorrow tonight if you want. ") +
       "Bonnet or scarf, lights low. Rest is the work now.";
   } else if (kind === "motivate") {
-    const pool = jarvisLines.motivate.slice();
+    const pool = prismLines.motivate.concat(JSON.parse(localStorage.getItem("housekeeper-my-lines") || "[]"));
     if (read.nextRepair) pool.push("Next repair deadline: " + read.nextRepair.title + " by " + read.nextRepair.date + ". The paper holds it so your head does not have to.");
     if (read.closed > 0) pool.push(read.closed + " anchor" + (read.closed === 1 ? "" : "s") + " already closed today. That is evidence, not luck.");
     line = pool[Math.floor(Math.random() * pool.length)];
   }
   if (!line) {
-    const lines = jarvisLines[kind] || jarvisLines.motivate;
+    const lines = prismLines[kind] || prismLines.motivate;
     line = lines[Math.floor(Math.random() * lines.length)];
   }
   speakText(line);
@@ -336,7 +342,7 @@ function jarvisSay(kind) {
   }
   return line;
 }
-const jarvisSchedule = [
+const prismSchedule = [
   { hour: 8, minute: 0, kind: "morning", label: "Morning wake-up" },
   { hour: 12, minute: 0, kind: "checkin", label: "Midday check-in" },
   { hour: 15, minute: 0, kind: "motivate", label: "Motivational word" },
@@ -344,27 +350,41 @@ const jarvisSchedule = [
   { hour: 20, minute: 7, kind: "checkin", label: "Nightly check-in" },
   { hour: 21, minute: 30, kind: "winddown", label: "Evening wind-down" }
 ];
-function jarvisTick() {
-  if (localStorage.getItem("housekeeper-jarvis") !== "on") return;
+function prismTick() {
+  if (localStorage.getItem("housekeeper-prism") !== "on") return;
   const now = new Date();
-  jarvisSchedule.forEach(function (item) {
+  const sched = prismSchedule.map(function (item) {
+    const copy = Object.assign({}, item);
+    if (copy.kind === "morning") copy.hour = parseInt(localStorage.getItem("housekeeper-prism-morning") || "8", 10);
+    if (copy.kind === "winddown") copy.hour = parseInt(localStorage.getItem("housekeeper-prism-winddown") || "21", 10);
+    return copy;
+  });
+  sched.forEach(function (item) {
     if (now.getHours() === item.hour && now.getMinutes() === item.minute) {
-      const key = "housekeeper-jarvis-" + dayKey + "-" + item.hour + "-" + item.minute;
+      const key = "housekeeper-prism-" + dayKey + "-" + item.hour + "-" + item.minute;
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, "spoken");
         if (item.hour === 17) speakText("Low-day call closes at six. Name it and dinner becomes Aaron's. No guilt either way.");
-        else jarvisSay(item.kind);
+        else prismSay(item.kind);
       }
     }
   });
 }
-setInterval(jarvisTick, 30000);
+setInterval(prismTick, 30000);
 
 // ---------- Talk to Housekeeper: hear, understand, answer aloud ----------
 function speakText(text) {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
-    speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    const u = new SpeechSynthesisUtterance(text);
+    const voiceName = localStorage.getItem("housekeeper-voice");
+    if (voiceName) {
+      const match = speechSynthesis.getVoices().filter(function (v) { return v.name === voiceName; })[0];
+      if (match) u.voice = match;
+    }
+    u.rate = parseFloat(localStorage.getItem("housekeeper-voice-rate") || "1");
+    u.pitch = parseFloat(localStorage.getItem("housekeeper-voice-pitch") || "1");
+    speechSynthesis.speak(u);
   }
   return text;
 }
@@ -426,16 +446,69 @@ function handleCommand(raw) {
       (read.lowDay ? "Low day named. " : "") +
       (read.nextRepair ? "Next repair: " + read.nextRepair.title + " by " + read.nextRepair.date + "." : "All repairs closed."));
   }
-  if (cmd.indexOf("motivate") !== -1 || cmd.indexOf("encourage") !== -1) return jarvisSay("motivate");
-  if (cmd.indexOf("wind down") !== -1 || cmd.indexOf("good night") !== -1) return jarvisSay("winddown");
-  if (cmd.indexOf("good morning") !== -1 || cmd.indexOf("wake") !== -1) return jarvisSay("morning");
-  if (cmd.indexOf("check in") !== -1 || cmd.indexOf("check-in") !== -1) return jarvisSay("checkin");
+  if (cmd.indexOf("motivate") !== -1 || cmd.indexOf("encourage") !== -1) return prismSay("motivate");
+  if (cmd.indexOf("wind down") !== -1 || cmd.indexOf("good night") !== -1) return prismSay("winddown");
+  if (cmd.indexOf("good morning") !== -1 || cmd.indexOf("wake") !== -1) return prismSay("morning");
+  if (cmd.indexOf("check in") !== -1 || cmd.indexOf("check-in") !== -1) return prismSay("checkin");
   if (cmd.indexOf("water") !== -1) return speakText("Water: " + anchors[0].sizes[capacity]);
   if (cmd.indexOf("thank") !== -1) return speakText("Always. Structure, order, fairness, relief.");
   return speakText("I heard: " + raw + ". Try: what's next, done, couch, skip, low day, or open routines.");
 }
 
+const mavenMoves = [
+  { id: "maven-toys", title: "Toys in the bin" },
+  { id: "maven-hamper", title: "Clothes in the hamper" },
+  { id: "maven-teeth", title: "Brush teeth" },
+  { id: "maven-water", title: "Drink water" },
+  { id: "maven-book", title: "Book time" }
+];
+function renderMaven() {
+  flow.innerHTML = "";
+  const head = document.createElement("section");
+  head.className = "card";
+  head.innerHTML = '<span class="tag tag-maven">maven</span><h2>Your turn, Maven</h2><p>Tap Done when you finish. Grown-ups maintain, you help.</p>';
+  flow.appendChild(head);
+  mavenMoves.forEach(function (move) {
+    const card = document.createElement("section");
+    card.className = "card";
+    const key = "housekeeper-" + dayKey + "-" + move.id;
+    card.innerHTML = '<span class="tag tag-maven">maven</span><h2 style="font-size:32px">' + move.title + '</h2>' +
+      '<div class="row"><button style="font-size:20px;padding:16px 36px">Done</button></div><p class="status"></p>';
+    const st = card.querySelector(".status");
+    function paint() { st.textContent = localStorage.getItem(key) ? "You did it. Housekeeper saw that." : ""; }
+    paint();
+    card.querySelector("button").addEventListener("click", function () {
+      if (localStorage.getItem(key)) localStorage.removeItem(key);
+      else { localStorage.setItem(key, "done"); speakText("You did it, Maven. " + move.title + " done."); }
+      paint();
+    });
+    flow.appendChild(card);
+  });
+}
+function renderAaronToday() {
+  flow.innerHTML = "";
+  const head = document.createElement("section");
+  head.className = "card";
+  head.innerHTML = '<span class="tag tag-aaron">aaron</span><h2>Your duties today</h2><p>Owner means owner. Done is observable. Missed waits, before leisure.</p>';
+  flow.appendChild(head);
+  const todays = duties.filter(function (d) { return d.day === today.getDay() && (ownerOf(d) === "aaron" || ownerOf(d) === "both"); });
+  todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
+  daily.filter(function (d) { return d.owner === "aaron" || d.owner === "both"; })
+    .forEach(function (d) { flow.appendChild(dutyCard(d, dayKey)); });
+  const repHead = document.createElement("h2");
+  repHead.className = "dayhead";
+  repHead.textContent = "Repair deadlines";
+  flow.appendChild(repHead);
+  repairs.forEach(function (r) {
+    const card = document.createElement("section");
+    card.className = "card";
+    card.innerHTML = '<span class="tag tag-aaron">Aaron</span><h2>' + r.title + "</h2><p>By Sunday, " + r.date + '.</p><p class="done-def">Done: ' + r.done + " Half-done counts as not done.</p>";
+    flow.appendChild(card);
+  });
+}
 function renderToday() {
+  if (who === "maven") { renderMaven(); return; }
+  if (who === "aaron") { renderAaronToday(); return; }
   flow.innerHTML = "";
   const voiceCard = document.createElement("section");
   voiceCard.className = "card";
@@ -491,30 +564,77 @@ function renderToday() {
   });
   flow.appendChild(voiceCard);
 
-  const jarvisCard = document.createElement("section");
-  jarvisCard.className = "card";
-  const jarvisOn = localStorage.getItem("housekeeper-jarvis") === "on";
-  jarvisCard.innerHTML =
-    '<span class="tag tag-self">jarvis</span><h2>Jarvis mode</h2>' +
+  const prismCard = document.createElement("section");
+  prismCard.className = "card";
+  const prismOn = localStorage.getItem("housekeeper-prism") === "on";
+  prismCard.innerHTML =
+    '<span class="tag tag-self">prism</span><h2>Prism mode</h2>' +
     "<p>Housekeeper speaks first, on schedule, while this page stays open: 8am wake-up, noon check-in, 3pm motivational word, 5:45 low-day call, 8:07 nightly check-in, 9:30 wind-down.</p>" +
-    '<div class="row"><button data-act="toggle">' + (jarvisOn ? "Jarvis on" : "Turn Jarvis on") + "</button></div>" +
+    '<div class="row"><button data-act="toggle">' + (prismOn ? "Prism on" : "Turn Prism on") + "</button></div>" +
     '<div class="row"><button class="ghost" data-act="morning">Morning</button>' +
     '<button class="ghost" data-act="motivate">Motivate me</button>' +
     '<button class="ghost" data-act="winddown">Wind down</button></div><p class="status"></p>';
-  const jst = jarvisCard.querySelector(".status");
-  jarvisCard.querySelector('[data-act="toggle"]').addEventListener("click", function () {
-    const turningOn = localStorage.getItem("housekeeper-jarvis") !== "on";
-    localStorage.setItem("housekeeper-jarvis", turningOn ? "on" : "off");
+  const jst = prismCard.querySelector(".status");
+  prismCard.querySelector('[data-act="toggle"]').addEventListener("click", function () {
+    const turningOn = localStorage.getItem("housekeeper-prism") !== "on";
+    localStorage.setItem("housekeeper-prism", turningOn ? "on" : "off");
     if (turningOn && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
-    jst.textContent = speakText(turningOn ? "Jarvis mode on. I will speak first, on schedule, while I stay open." : "Jarvis mode off. Silent until you call.");
+    jst.textContent = speakText(turningOn ? "Prism mode on. I will speak first, on schedule, while I stay open." : "Prism mode off. Silent until you call.");
     render();
   });
   ["morning", "motivate", "winddown"].forEach(function (kind) {
-    jarvisCard.querySelector('[data-act="' + kind + '"]').addEventListener("click", function () {
-      jst.textContent = jarvisSay(kind);
+    prismCard.querySelector('[data-act="' + kind + '"]').addEventListener("click", function () {
+      jst.textContent = prismSay(kind);
     });
   });
-  flow.appendChild(jarvisCard);
+  flow.appendChild(prismCard);
+
+  const tune = document.createElement("section");
+  tune.className = "card";
+  tune.innerHTML =
+    '<span class="tag tag-self">prism</span><h2>Tune Prism</h2>' +
+    "<p>Her voice, her hours, your words. Changes announce themselves by speaking.</p>" +
+    '<select id="voicePick" style="width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.65);font-family:inherit;color:#3c4f7d"></select>' +
+    '<p>Speed <input type="range" id="voiceRate" min="0.6" max="1.4" step="0.1" style="width:100%"></p>' +
+    '<p>Pitch <input type="range" id="voicePitch" min="0.6" max="1.4" step="0.1" style="width:100%"></p>' +
+    '<p>Morning hour <input type="number" id="prismMorning" min="4" max="12" style="width:80px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.8)"> ' +
+    'Wind-down hour <input type="number" id="prismWind" min="18" max="23" style="width:80px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.8)"></p>' +
+    '<input type="text" id="myLine" placeholder="Your motivational line for Prism...">' +
+    '<div class="row"><button data-act="saveTune">Save tuning</button>' +
+    '<button class="ghost" data-act="addLine">Add my line</button></div><p class="status"></p>';
+  const tst = tune.querySelector(".status");
+  function fillVoices() {
+    const sel = tune.querySelector("#voicePick");
+    const voices = ("speechSynthesis" in window) ? speechSynthesis.getVoices() : [];
+    sel.innerHTML = voices.map(function (v) {
+      return '<option value="' + v.name.replace(/"/g, "") + '">' + v.name + "</option>";
+    }).join("");
+    const savedVoice = localStorage.getItem("housekeeper-voice");
+    if (savedVoice) sel.value = savedVoice;
+  }
+  fillVoices();
+  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+  tune.querySelector("#voiceRate").value = localStorage.getItem("housekeeper-voice-rate") || "1";
+  tune.querySelector("#voicePitch").value = localStorage.getItem("housekeeper-voice-pitch") || "1";
+  tune.querySelector("#prismMorning").value = localStorage.getItem("housekeeper-prism-morning") || "8";
+  tune.querySelector("#prismWind").value = localStorage.getItem("housekeeper-prism-winddown") || "21";
+  tune.querySelector('[data-act="saveTune"]').addEventListener("click", function () {
+    localStorage.setItem("housekeeper-voice", tune.querySelector("#voicePick").value);
+    localStorage.setItem("housekeeper-voice-rate", tune.querySelector("#voiceRate").value);
+    localStorage.setItem("housekeeper-voice-pitch", tune.querySelector("#voicePitch").value);
+    localStorage.setItem("housekeeper-prism-morning", tune.querySelector("#prismMorning").value);
+    localStorage.setItem("housekeeper-prism-winddown", tune.querySelector("#prismWind").value);
+    tst.textContent = speakText("Prism, tuned by Storm. This is my voice now.");
+  });
+  tune.querySelector('[data-act="addLine"]').addEventListener("click", function () {
+    const val = tune.querySelector("#myLine").value.trim();
+    if (!val) return;
+    const lines = JSON.parse(localStorage.getItem("housekeeper-my-lines") || "[]");
+    lines.push(val);
+    localStorage.setItem("housekeeper-my-lines", JSON.stringify(lines));
+    tst.textContent = speakText(val);
+  });
+  flow.appendChild(tune);
   anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
   flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
   const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
@@ -815,6 +935,17 @@ function render() {
   else renderGate();
 }
 
+document.querySelectorAll("#person button").forEach(function (btn) {
+  btn.classList.toggle("active", btn.dataset.person === who);
+  btn.addEventListener("click", function () {
+    who = btn.dataset.person;
+    localStorage.setItem("housekeeper-who", who);
+    document.querySelectorAll("#person button").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    render();
+  });
+});
 document.querySelectorAll("#capacity button").forEach(function (btn) {
   btn.classList.toggle("active", btn.dataset.cap === capacity);
   btn.addEventListener("click", function () {
