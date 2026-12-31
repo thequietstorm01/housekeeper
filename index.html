@@ -94,6 +94,20 @@ const bodyMoves = [
     sizes: { couch: "30 seconds, one leg. Right calf first.", slow: "Firm calf pressure, right leg then left. No socks.", standard: "Both legs unhurried, firm pressure into the ankle." } }
 ];
 
+// ---------- Rooms: path-only baseline, one reset each ----------
+const rooms = [
+  { id: "room-kitchen", tag: "house", title: "Kitchen",
+    sizes: { couch: "One counter spot cleared. Path to the sink open.", slow: "Counters wiped, dishes into dishwasher, trash checked.", standard: "Full reset: counters, stove, floor swept, fridge leftovers tossed." } },
+  { id: "room-living", tag: "house", title: "Living room",
+    sizes: { couch: "Toys into one bin. Couch path clear.", slow: "Floor clear, toys binned, couch area straight.", standard: "Full reset: floor, surfaces, entertainment center straight." } },
+  { id: "room-maven", tag: "maven", title: "Maven's room",
+    sizes: { couch: "Floor path to the bed clear.", slow: "Toys to bins, laundry to hamper, bedding straight.", standard: "Full reset: sorted bins, walkable floor, bedding fresh." } },
+  { id: "room-bedroom", tag: "house", title: "Bedroom + closet",
+    sizes: { couch: "Bed made. That is the whole move.", slow: "Floor clear, bed made, laundry handled.", standard: "Full reset: surfaces straight, closet floor clear, nothing shoved elsewhere." } },
+  { id: "room-bathroom", tag: "house", title: "Bathrooms",
+    sizes: { couch: "Aaron's duty. Your move: leave it waiting, visibly.", slow: "Aaron's duty, Tuesday. Waiting is the system working.", standard: "Aaron's duty. If it waits past Wednesday, it goes on the ledger." } }
+];
+
 // ---------- Weekly schedule: owner, day, definition of done ----------
 // day: 0 Sunday ... 6 Saturday
 const duties = [
@@ -399,6 +413,18 @@ function renderRoutines() {
   flow.appendChild(ledger);
 }
 
+function renderRooms() {
+  flow.innerHTML = "";
+  const intro = document.createElement("section");
+  intro.className = "card";
+  intro.innerHTML =
+    '<span class="tag tag-house">house</span><h2>Path-only baseline</h2>' +
+    "<p>Walkable paths, usable surfaces, doors that open. That is the standard. Not a showroom.</p>" +
+    "<p>Door script: ask for work order or ID, take two minutes, keep Maven with you. No apology for the house.</p>";
+  flow.appendChild(intro);
+  rooms.forEach(function (room) { flow.appendChild(anchorCard(room)); });
+}
+
 function renderSoon(name) {
   flow.innerHTML = "";
   const card = document.createElement("section");
@@ -413,7 +439,8 @@ function render() {
     view === "today" ? "Today" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
   if (view === "today") renderToday();
   else if (view === "routines") renderRoutines();
-  else renderSoon(view === "rooms" ? "Rooms" : "Gate");
+  else if (view === "rooms") renderRooms();
+  else renderSoon("Gate");
 }
 
 document.querySelectorAll("#capacity button").forEach(function (btn) {
