@@ -267,8 +267,40 @@ function dutyCard(duty, keyPrefix) {
   return card;
 }
 
+let stayTimer = null;
 function renderToday() {
   flow.innerHTML = "";
+  const voiceCard = document.createElement("section");
+  voiceCard.className = "card";
+  voiceCard.innerHTML =
+    '<span class="tag tag-self">voice</span><h2>Stay with me</h2>' +
+    "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
+    '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
+    '<button class="ghost" data-act="stay">Stay 10 minutes</button></div><p class="status"></p>';
+  const vst = voiceCard.querySelector(".status");
+  voiceCard.querySelector('[data-act="speak"]').addEventListener("click", function () {
+    const open = anchors.concat([bodyMoves[today.getDay()]]).filter(function (m) {
+      return !localStorage.getItem("housekeeper-" + dayKey + "-" + m.id);
+    })[0];
+    const text = open ? "Next: " + open.title + ". " + open.sizes[capacity] : "All anchors closed. Couch counts. You are done being managed today.";
+    vst.textContent = text;
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+  });
+  voiceCard.querySelector('[data-act="stay"]').addEventListener("click", function () {
+    if (stayTimer) { clearInterval(stayTimer); stayTimer = null; vst.textContent = "Stopped. No debt."; return; }
+    let left = 600;
+    vst.textContent = "Staying with you. 10:00 left. Smallest first step.";
+    stayTimer = setInterval(function () {
+      left--;
+      if (left <= 0) { clearInterval(stayTimer); stayTimer = null; vst.textContent = "Ten minutes held. Starting counted. Stop or keep going, your call."; return; }
+      const m = Math.floor(left / 60), sec = left % 60;
+      vst.textContent = "Staying with you. " + m + ":" + (sec < 10 ? "0" : "") + sec + " left.";
+    }, 1000);
+  });
+  flow.appendChild(voiceCard);
   anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
   flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
   const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
