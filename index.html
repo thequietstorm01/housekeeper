@@ -399,6 +399,48 @@ function renderRoutines() {
     "<p>Groceries are Aaron's. Bills, admin, car, yard are Aaron's, with advance notice if a house service risks interruption.</p>";
   flow.appendChild(rules);
 
+  // Learning notices: notice, adapt, explain, vetoable. Silent until now.
+  const noticeLog = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
+  const byMove = {};
+  noticeLog.forEach(function (e) {
+    byMove[e.move] = byMove[e.move] || { done: 0, couch: 0, skip: 0 };
+    if (byMove[e.move][e.choice] !== undefined) byMove[e.move][e.choice]++;
+  });
+  const titleOf = function (id) {
+    const all = anchors.concat(bodyMoves, rooms);
+    const found = all.filter(function (m) { return m.id === id; })[0];
+    return found ? found.title : id;
+  };
+  Object.keys(byMove).forEach(function (id) {
+    const c = byMove[id];
+    const total = c.done + c.couch + c.skip;
+    if (total < 3) return;
+    let text = null;
+    if (c.couch >= 3 && c.couch >= c.done) text = titleOf(id) + " keeps closing on couch. The couch version may be the real size. Shrink the standard?";
+    else if (c.skip >= 3 && c.skip > c.done) text = titleOf(id) + " keeps getting skipped. Wrong move, wrong time, or not yours? Veto it or move it.";
+    else if (c.done >= 5 && c.skip === 0) text = titleOf(id) + " closes done every time. It is holding. Nothing to change.";
+    if (!text) return;
+    const key = "housekeeper-notice-" + id;
+    if (localStorage.getItem(key)) return;
+    const card = document.createElement("section");
+    card.className = "card";
+    card.innerHTML =
+      '<span class="tag tag-self">noticed</span><h2>Housekeeper noticed</h2>' +
+      "<p>" + text + "</p>" +
+      "<p>Notice, adapt, explain. You approve or veto. Nothing changes silently.</p>" +
+      '<div class="row"><button data-act="keep">Keep this read</button>' +
+      '<button class="ghost" data-act="veto">Veto</button></div><p class="status"></p>';
+    card.querySelector('[data-act="keep"]').addEventListener("click", function () {
+      localStorage.setItem(key, "kept");
+      card.querySelector(".status").textContent = "Kept. We adjust together, announced first.";
+    });
+    card.querySelector('[data-act="veto"]').addEventListener("click", function () {
+      localStorage.setItem(key, "vetoed");
+      card.querySelector(".status").textContent = "Vetoed. Honored. It will not ask again.";
+    });
+    flow.appendChild(card);
+  });
+
   const ledger = document.createElement("section");
   ledger.className = "card";
   const log = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
