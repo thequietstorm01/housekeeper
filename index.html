@@ -139,6 +139,12 @@ h1 { font-size: 36px; margin: 2px 0 0; }
   .sub { display: none; }
   .slide { height: calc(100dvh - 318px); min-height: 260px; }
 }
+
+/* ===== v24: true fit — nav visible, content centered ===== */
+.slide { height: calc(100dvh - 452px); min-height: 250px; }
+.slide .card { display: flex; flex-direction: column; justify-content: center; }
+.slide .card .tag { align-self: flex-start; }
+@media (max-height: 700px) { .slide { height: calc(100dvh - 398px); min-height: 220px; } }
 </style>
 </head>
 <body>
