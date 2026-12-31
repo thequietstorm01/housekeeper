@@ -175,6 +175,22 @@ body { overflow-y: auto; }
 html, body { height: auto !important; overflow-y: auto !important; }
 .deck-wrap, .deck, .slide { touch-action: pan-y; }
 .slide { display: block; overflow: visible !important; }
+
+/* ===== v35: no pink wash — periwinkle, lilac, ice only ===== */
+body { background:
+  radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.42), transparent 60%),
+  radial-gradient(700px 500px at 85% 25%, rgba(168,196,236,.40), transparent 60%),
+  radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.42), transparent 60%),
+  linear-gradient(#f2f6ff, #e4ebff); background-attachment: fixed; }
+
+/* ===== v36: centered card text ===== */
+.card { text-align: center; }
+.card .tag { align-self: center; }
+.slide .card .tag { align-self: center; }
+.card .row { justify-content: center; }
+.card p { max-width: 340px; margin-left: auto; margin-right: auto; }
+.card input[type="text"], .card select { text-align: center; }
+.dayhead { text-align: center; }
 </style>
 </head>
 <body>
