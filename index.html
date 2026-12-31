@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Housekeeper</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b9a7e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Housekeeper">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -43,6 +48,12 @@ button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) sa
 .hidden { display: none; }
 input[type="text"] { width: 100%; border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.65); border-radius: 14px; padding: 12px 16px; font-size: 16px; font-family: inherit; color: #3c4f7d; margin-top: 10px; }
 input[type="text"]::placeholder { color: #7c8fb8; }
+.orb { width: 54px; height: 54px; border-radius: 50%; margin: 6px 0 2px;
+  background: radial-gradient(circle at 32% 30%, #ffffff, #b9a7e6 45%, #7a9bd8 80%);
+  box-shadow: 0 8px 26px rgba(122,155,216,.35); transition: transform .4s ease; }
+.orb.listening { animation: orbPulse 1.6s ease-in-out infinite; }
+.orb.speaking { animation: orbPulse .8s ease-in-out infinite; }
+@keyframes orbPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
 </style>
 </head>
 <body>
@@ -274,6 +285,58 @@ function dutyCard(duty, keyPrefix) {
 }
 
 let stayTimer = null;
+let convoOn = false;
+let convoRec = null;
+function setOrb(state) {
+  document.querySelectorAll(".orb").forEach(function (o) {
+    o.classList.remove("listening", "speaking");
+    if (state) o.classList.add(state);
+  });
+}
+function startConversation(statusEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { statusEl.textContent = speakText("Conversation needs Chrome or Edge, and a secure page. Hosting unlocks me fully."); return; }
+  convoOn = true;
+  setOrb("listening");
+  statusEl.textContent = speakText("I'm here, Storm. Talk to me. Pause whenever. Say stop listening when you're done.");
+  const rec = new SR();
+  convoRec = rec;
+  rec.lang = "en-US";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = function (event) {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const r = event.results[i];
+      if (r.isFinal) {
+        const heard = r[0].transcript.trim();
+        if (!heard) continue;
+        if (heard.toLowerCase().indexOf("stop listening") !== -1) { stopConversation(statusEl); return; }
+        statusEl.textContent = "You: " + heard + " — Prism: " + handleCommand(heard);
+      } else interim += r[0].transcript;
+    }
+    if (interim) {
+      if ("speechSynthesis" in window && speechSynthesis.speaking) speechSynthesis.cancel();
+      statusEl.textContent = "Listening: " + interim;
+    }
+  };
+  rec.onerror = function (event) {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      convoOn = false; setOrb("");
+      statusEl.textContent = "Mic blocked here. A file page can't always listen; hosting Housekeeper unlocks seamless conversation.";
+    }
+  };
+  rec.onend = function () {
+    if (convoOn) { try { rec.start(); } catch (e) { setTimeout(function () { if (convoOn) { try { rec.start(); } catch (e2) {} } }, 400); } }
+  };
+  try { rec.start(); } catch (e) {}
+}
+function stopConversation(statusEl) {
+  convoOn = false;
+  setOrb("");
+  if (convoRec) { try { convoRec.stop(); } catch (e) {} convoRec = null; }
+  statusEl.textContent = speakText("Listening off. I'll still speak first, on schedule.");
+}
 
 // ---------- Prism mode: proactive voice, on your schedule ----------
 const prismLines = {
@@ -384,6 +447,8 @@ function speakText(text) {
     }
     u.rate = parseFloat(localStorage.getItem("housekeeper-voice-rate") || "1");
     u.pitch = parseFloat(localStorage.getItem("housekeeper-voice-pitch") || "1");
+    u.onstart = function () { setOrb("speaking"); };
+    u.onend = function () { setOrb(convoOn ? "listening" : ""); };
     speechSynthesis.speak(u);
   }
   return text;
@@ -517,7 +582,9 @@ function renderToday() {
     "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
     '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
     '<button class="ghost" data-act="stay">Stay 10 minutes</button></div>' +
-    '<div class="row"><button data-act="listen">Talk to Housekeeper</button></div>' +
+    '<div class="orb"></div>' +
+    '<div class="row"><button data-act="convo">Conversation with Prism</button>' +
+    '<button class="ghost" data-act="listen">Talk to Housekeeper</button></div>' +
     '<input type="text" placeholder="Or type a command: what\'s next, done, couch, low day...">' +
     '<div class="row"><button class="ghost" data-act="send">Send command</button></div><p class="status"></p>';
   const vst = voiceCard.querySelector(".status");
@@ -542,6 +609,9 @@ function renderToday() {
       const m = Math.floor(left / 60), sec = left % 60;
       vst.textContent = "Staying with you. " + m + ":" + (sec < 10 ? "0" : "") + sec + " left.";
     }, 1000);
+  });
+  voiceCard.querySelector('[data-act="convo"]').addEventListener("click", function () {
+    if (convoOn) stopConversation(vst); else startConversation(vst);
   });
   voiceCard.querySelector('[data-act="send"]').addEventListener("click", function () {
     vst.textContent = handleCommand(voiceCard.querySelector("input").value);
@@ -940,6 +1010,8 @@ document.querySelectorAll("#person button").forEach(function (btn) {
   btn.addEventListener("click", function () {
     who = btn.dataset.person;
     localStorage.setItem("housekeeper-who", who);
+    if (who === "maven") speakText("Hi Maven. Your turn.");
+    if (who === "aaron") speakText("Aaron view. Duties and deadlines only.");
     document.querySelectorAll("#person button").forEach(function (b) {
       b.classList.toggle("active", b === btn);
     });
@@ -951,6 +1023,11 @@ document.querySelectorAll("#capacity button").forEach(function (btn) {
   btn.addEventListener("click", function () {
     capacity = btn.dataset.cap;
     localStorage.setItem("housekeeper-capacity", capacity);
+    if (localStorage.getItem("housekeeper-prism") === "on" && who === "cortney") {
+      speakText(capacity === "couch" ? "Couch day. Everything shrinks. Couch counts." :
+        capacity === "slow" ? "Slow day. One next thing at a time." :
+        "Standard day. Full size, unhurried.");
+    }
     document.querySelectorAll("#capacity button").forEach(function (b) {
       b.classList.toggle("active", b === btn);
     });
@@ -969,6 +1046,25 @@ document.querySelectorAll(".dock button").forEach(function (btn) {
 });
 
 render();
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+(function morningGreet() {
+  if (localStorage.getItem("housekeeper-prism") !== "on") return;
+  const key = "housekeeper-greeted-" + dayKey;
+  if (localStorage.getItem(key)) return;
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) {
+    localStorage.setItem(key, "1");
+    setTimeout(function () { prismSay("morning"); }, 800);
+  } else if (hour >= 12 && hour < 17) {
+    localStorage.setItem(key, "1");
+    setTimeout(function () { prismSay("checkin"); }, 800);
+  } else if (hour >= 20) {
+    localStorage.setItem(key, "1");
+    setTimeout(function () { prismSay("winddown"); }, 800);
+  }
+})();
 </script>
 </body>
 </html>
