@@ -1,3 +1,6 @@
+V11, complete — 843 lines. Copy, paste over, Ctrl+S, refresh, tap Turn Jarvis on, commands one at a time.
+
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -268,6 +271,173 @@ function dutyCard(duty, keyPrefix) {
 }
 
 let stayTimer = null;
+
+// ---------- Jarvis mode: proactive voice, on your schedule ----------
+const jarvisLines = {
+  morning: [
+    "Good morning, Storm. Structure, order, fairness, relief. Water first, then we move.",
+    "Morning. Yesterday dissolved. Today is sized to your capacity. Couch counts.",
+    "Good morning. One next thing, not everything. That is the whole assignment."
+  ],
+  motivate: [
+    "You are not behind. You came back to better tools and built your own system.",
+    "Smallest first step. Starting counts, stopping counts.",
+    "Fairness after reciprocity. Not prepaid. Hold the line you wrote.",
+    "You tell, you do not ask. The schedule already proved it works.",
+    "Relief is on the list. Not someday. Today, in small pieces."
+  ],
+  checkin: [
+    "Check-in. Water, food sitting down, teeth. Which one is open?",
+    "Checking in, no guilt. One anchor closed is a closed loop.",
+    "Midday read: what is next, sized to your capacity?"
+  ],
+  winddown: [
+    "Evening wind down. Bonnet or scarf, lights low, name tomorrow tonight. Then rest is the work.",
+    "Wind down. Gate closes, pleasure is clean, tomorrow gets one line.",
+    "Night approach. Sensory downshift. Rain energy. You did enough today."
+  ]
+};
+function housekeeperRead() {
+  const checks = anchors.concat([bodyMoves[today.getDay()]]);
+  const open = checks.filter(function (m) { return !localStorage.getItem("housekeeper-" + dayKey + "-" + m.id); });
+  const closed = checks.length - open.length;
+  const lowDay = !!localStorage.getItem("housekeeper-lowday-" + dayKey);
+  const tomorrow = localStorage.getItem("housekeeper-tomorrow") || "";
+  const nextRepair = repairs.filter(function (r) { return !localStorage.getItem("housekeeper-" + r.id); })[0];
+  const duty = duties.filter(function (d) { return d.day === today.getDay(); })[0];
+  return { checks: checks, open: open, closed: closed, lowDay: lowDay, tomorrow: tomorrow, nextRepair: nextRepair, duty: duty };
+}
+function jarvisSay(kind) {
+  const read = housekeeperRead();
+  let line = null;
+  if (kind === "morning") {
+    line = "Good morning, Storm. " + (read.tomorrow ? "You named tomorrow: " + read.tomorrow + ". " : "") +
+      "Capacity is set to " + capacity + ". First anchor: " + (read.open[0] ? read.open[0].title + ". " + read.open[0].sizes[capacity] : "all closed already") +
+      (read.duty ? " Today's house duty is " + read.duty.title + ", owner " + ownerLabel(ownerOf(read.duty)) + "." : "");
+  } else if (kind === "checkin") {
+    line = read.open.length === 0
+      ? "Check-in. All anchors closed. Nothing owed. Relief is allowed."
+      : "Check-in. " + read.closed + " of " + read.checks.length + " anchors closed. Next is " + read.open[0].title + ": " + read.open[0].sizes[capacity] +
+        (read.lowDay ? " Low day is named, dinner is Aaron's." : "");
+  } else if (kind === "winddown") {
+    line = "Evening wind down. " + (read.open.length ? "Still open: " + read.open.map(function (m) { return m.title; }).join(", ") + ". Couch or skip closes them, no debt. " : "All anchors closed. ") +
+      (read.tomorrow ? "Tomorrow first: " + read.tomorrow + ". " : "Name tomorrow tonight if you want. ") +
+      "Bonnet or scarf, lights low. Rest is the work now.";
+  } else if (kind === "motivate") {
+    const pool = jarvisLines.motivate.slice();
+    if (read.nextRepair) pool.push("Next repair deadline: " + read.nextRepair.title + " by " + read.nextRepair.date + ". The paper holds it so your head does not have to.");
+    if (read.closed > 0) pool.push(read.closed + " anchor" + (read.closed === 1 ? "" : "s") + " already closed today. That is evidence, not luck.");
+    line = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (!line) {
+    const lines = jarvisLines[kind] || jarvisLines.motivate;
+    line = lines[Math.floor(Math.random() * lines.length)];
+  }
+  speakText(line);
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Housekeeper", { body: line });
+  }
+  return line;
+}
+const jarvisSchedule = [
+  { hour: 8, minute: 0, kind: "morning", label: "Morning wake-up" },
+  { hour: 12, minute: 0, kind: "checkin", label: "Midday check-in" },
+  { hour: 15, minute: 0, kind: "motivate", label: "Motivational word" },
+  { hour: 17, minute: 45, kind: "checkin", label: "Low-day call by 6pm" },
+  { hour: 20, minute: 7, kind: "checkin", label: "Nightly check-in" },
+  { hour: 21, minute: 30, kind: "winddown", label: "Evening wind-down" }
+];
+function jarvisTick() {
+  if (localStorage.getItem("housekeeper-jarvis") !== "on") return;
+  const now = new Date();
+  jarvisSchedule.forEach(function (item) {
+    if (now.getHours() === item.hour && now.getMinutes() === item.minute) {
+      const key = "housekeeper-jarvis-" + dayKey + "-" + item.hour + "-" + item.minute;
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, "spoken");
+        if (item.hour === 17) speakText("Low-day call closes at six. Name it and dinner becomes Aaron's. No guilt either way.");
+        else jarvisSay(item.kind);
+      }
+    }
+  });
+}
+setInterval(jarvisTick, 30000);
+
+// ---------- Talk to Housekeeper: hear, understand, answer aloud ----------
+function speakText(text) {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  }
+  return text;
+}
+function nextOpenAnchor() {
+  return anchors.concat([bodyMoves[today.getDay()]]).filter(function (m) {
+    return !localStorage.getItem("housekeeper-" + dayKey + "-" + m.id);
+  })[0];
+}
+function handleCommand(raw) {
+  const cmd = (raw || "").toLowerCase().trim();
+  if (!cmd) return speakText("I did not catch that. Try: what's next.");
+  if (cmd.indexOf("what") !== -1 && cmd.indexOf("next") !== -1) {
+    const open = nextOpenAnchor();
+    return speakText(open ? "Next: " + open.title + ". " + open.sizes[capacity] : "All anchors closed. Couch counts. You are done being managed today.");
+  }
+  if (cmd === "done" || cmd.indexOf("mark done") !== -1 || cmd.indexOf("i did it") !== -1) {
+    const open = nextOpenAnchor();
+    if (!open) return speakText("Nothing open. All anchors closed.");
+    localStorage.setItem("housekeeper-" + dayKey + "-" + open.id, "done");
+    logClosure(open, "done");
+    render();
+    return speakText(open.title + " closed done. " + (nextOpenAnchor() ? "Next is " + nextOpenAnchor().title + "." : "That was the last anchor."));
+  }
+  if (cmd.indexOf("couch") !== -1) {
+    const open = nextOpenAnchor();
+    if (!open) return speakText("Nothing open. All anchors closed.");
+    localStorage.setItem("housekeeper-" + dayKey + "-" + open.id, "couch");
+    logClosure(open, "couch");
+    render();
+    return speakText(open.title + " closed couch. Couch counts.");
+  }
+  if (cmd.indexOf("skip") !== -1) {
+    const open = nextOpenAnchor();
+    if (!open) return speakText("Nothing open. All anchors closed.");
+    localStorage.setItem("housekeeper-" + dayKey + "-" + open.id, "skip");
+    logClosure(open, "skip");
+    render();
+    return speakText(open.title + " skipped. Loop closed, no debt.");
+  }
+  if (cmd.indexOf("low day") !== -1) {
+    localStorage.setItem("housekeeper-lowday-" + dayKey, "1");
+    render();
+    return speakText("Low day named. Dinner is Aaron's tonight.");
+  }
+  if (cmd.indexOf("routines") !== -1) { view = "routines"; render(); return speakText("Routines. Repair deadlines first, then the week."); }
+  if (cmd.indexOf("rooms") !== -1) { view = "rooms"; render(); return speakText("Rooms. Path-only baseline. Not a showroom."); }
+  if (cmd.indexOf("gate") !== -1) { view = "gate"; render(); return speakText("Gate. Work before pleasure. Veto always honored."); }
+  if (cmd.indexOf("today") !== -1) { view = "today"; render(); return speakText("Today. What's next, sized to your capacity."); }
+  if (cmd.indexOf("tomorrow") !== -1) {
+    const rest = raw.slice(raw.toLowerCase().indexOf("tomorrow") + 8).trim();
+    if (rest) { localStorage.setItem("housekeeper-tomorrow", rest); return speakText("Held for tomorrow: " + rest); }
+    const held = localStorage.getItem("housekeeper-tomorrow");
+    return speakText(held ? "Tomorrow first: " + held : "Nothing named for tomorrow yet.");
+  }
+  if (cmd.indexOf("how am i") !== -1 || cmd.indexOf("status") !== -1 || cmd.indexOf("read me") !== -1) {
+    const read = housekeeperRead();
+    return speakText(read.closed + " of " + read.checks.length + " anchors closed. " +
+      (read.open.length ? "Open: " + read.open.map(function (m) { return m.title; }).join(", ") + ". " : "Nothing open. ") +
+      (read.lowDay ? "Low day named. " : "") +
+      (read.nextRepair ? "Next repair: " + read.nextRepair.title + " by " + read.nextRepair.date + "." : "All repairs closed."));
+  }
+  if (cmd.indexOf("motivate") !== -1 || cmd.indexOf("encourage") !== -1) return jarvisSay("motivate");
+  if (cmd.indexOf("wind down") !== -1 || cmd.indexOf("good night") !== -1) return jarvisSay("winddown");
+  if (cmd.indexOf("good morning") !== -1 || cmd.indexOf("wake") !== -1) return jarvisSay("morning");
+  if (cmd.indexOf("check in") !== -1 || cmd.indexOf("check-in") !== -1) return jarvisSay("checkin");
+  if (cmd.indexOf("water") !== -1) return speakText("Water: " + anchors[0].sizes[capacity]);
+  if (cmd.indexOf("thank") !== -1) return speakText("Always. Structure, order, fairness, relief.");
+  return speakText("I heard: " + raw + ". Try: what's next, done, couch, skip, low day, or open routines.");
+}
+
 function renderToday() {
   flow.innerHTML = "";
   const voiceCard = document.createElement("section");
@@ -276,7 +446,10 @@ function renderToday() {
     '<span class="tag tag-self">voice</span><h2>Stay with me</h2>' +
     "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
     '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
-    '<button class="ghost" data-act="stay">Stay 10 minutes</button></div><p class="status"></p>';
+    '<button class="ghost" data-act="stay">Stay 10 minutes</button></div>' +
+    '<div class="row"><button data-act="listen">Talk to Housekeeper</button></div>' +
+    '<input type="text" placeholder="Or type a command: what\'s next, done, couch, low day...">' +
+    '<div class="row"><button class="ghost" data-act="send">Send command</button></div><p class="status"></p>';
   const vst = voiceCard.querySelector(".status");
   voiceCard.querySelector('[data-act="speak"]').addEventListener("click", function () {
     const open = anchors.concat([bodyMoves[today.getDay()]]).filter(function (m) {
@@ -300,7 +473,51 @@ function renderToday() {
       vst.textContent = "Staying with you. " + m + ":" + (sec < 10 ? "0" : "") + sec + " left.";
     }, 1000);
   });
+  voiceCard.querySelector('[data-act="send"]').addEventListener("click", function () {
+    vst.textContent = handleCommand(voiceCard.querySelector("input").value);
+  });
+  voiceCard.querySelector('[data-act="listen"]').addEventListener("click", function () {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { vst.textContent = speakText("Voice listening needs Chrome or Edge. Type the command instead, same brain."); return; }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    vst.textContent = "Listening... say: what's next.";
+    rec.onresult = function (event) {
+      const heard = event.results[0][0].transcript;
+      vst.textContent = "Heard: " + heard + " — " + handleCommand(heard);
+    };
+    rec.onerror = function (event) {
+      vst.textContent = "Listening hit a wall (" + event.error + "). If this is a file page, Chrome may block the mic here; typing still works, and hosting Housekeeper unlocks full voice.";
+    };
+    rec.start();
+  });
   flow.appendChild(voiceCard);
+
+  const jarvisCard = document.createElement("section");
+  jarvisCard.className = "card";
+  const jarvisOn = localStorage.getItem("housekeeper-jarvis") === "on";
+  jarvisCard.innerHTML =
+    '<span class="tag tag-self">jarvis</span><h2>Jarvis mode</h2>' +
+    "<p>Housekeeper speaks first, on schedule, while this page stays open: 8am wake-up, noon check-in, 3pm motivational word, 5:45 low-day call, 8:07 nightly check-in, 9:30 wind-down.</p>" +
+    '<div class="row"><button data-act="toggle">' + (jarvisOn ? "Jarvis on" : "Turn Jarvis on") + "</button></div>" +
+    '<div class="row"><button class="ghost" data-act="morning">Morning</button>' +
+    '<button class="ghost" data-act="motivate">Motivate me</button>' +
+    '<button class="ghost" data-act="winddown">Wind down</button></div><p class="status"></p>';
+  const jst = jarvisCard.querySelector(".status");
+  jarvisCard.querySelector('[data-act="toggle"]').addEventListener("click", function () {
+    const turningOn = localStorage.getItem("housekeeper-jarvis") !== "on";
+    localStorage.setItem("housekeeper-jarvis", turningOn ? "on" : "off");
+    if (turningOn && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    jst.textContent = speakText(turningOn ? "Jarvis mode on. I will speak first, on schedule, while I stay open." : "Jarvis mode off. Silent until you call.");
+    render();
+  });
+  ["morning", "motivate", "winddown"].forEach(function (kind) {
+    jarvisCard.querySelector('[data-act="' + kind + '"]').addEventListener("click", function () {
+      jst.textContent = jarvisSay(kind);
+    });
+  });
+  flow.appendChild(jarvisCard);
   anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
   flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
   const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
@@ -485,6 +702,43 @@ function renderRoutines() {
     "<p>Closed done: " + closed + ". Closed couch: " + couched + ". Closed skip: " + skipped + ".</p>" +
     "<p>No scores. No streaks. Couch counts, skip closes, waiting waits for its owner.</p>";
   flow.appendChild(ledger);
+
+  const backup = document.createElement("section");
+  backup.className = "card";
+  backup.innerHTML =
+    '<span class="tag tag-both">backup</span><h2>Your data, portable</h2>' +
+    "<p>Export everything Housekeeper holds as one file. Import it on another device. Cloud comes last; ownership comes first.</p>" +
+    '<div class="row"><button data-act="export">Export backup</button>' +
+    '<button class="ghost" data-act="import">Import backup</button></div>' +
+    '<input type="text" placeholder="Paste backup text here to import..."><p class="status"></p>';
+  const bst = backup.querySelector(".status");
+  backup.querySelector('[data-act="export"]').addEventListener("click", function () {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf("housekeeper-") === 0) data[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "housekeeper-backup-" + dayKey + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    bst.textContent = "Exported. Keep it somewhere safe.";
+  });
+  backup.querySelector('[data-act="import"]').addEventListener("click", function () {
+    try {
+      const data = JSON.parse(backup.querySelector("input").value);
+      Object.keys(data).forEach(function (k) {
+        if (k.indexOf("housekeeper-") === 0) localStorage.setItem(k, data[k]);
+      });
+      bst.textContent = "Imported. Refreshing your house.";
+      setTimeout(render, 600);
+    } catch (e) {
+      bst.textContent = "That did not parse. Paste the whole backup text and try again.";
+    }
+  });
+  flow.appendChild(backup);
 }
 
 function renderRooms() {
@@ -590,3 +844,11 @@ render();
 </script>
 </body>
 </html>
+
+
+Then, one at a time:
+
+git add .
+git commit -m "Housekeeper v11: Jarvis mode, state-aware voice"
+
+Screenshot Today with the Jarvis card, plus the receipt — and tap Morning so you hear it read your actual day back to you.
