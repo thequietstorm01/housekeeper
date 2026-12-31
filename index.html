@@ -69,6 +69,17 @@ input[type="text"]::placeholder { color: #7c8fb8; }
 .orb.listening { animation: orbPulse 1.6s ease-in-out infinite; }
 .orb.speaking { animation: orbPulse .8s ease-in-out infinite; }
 @keyframes orbPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+.deck-wrap { overflow: hidden; border-radius: 22px; }
+.deck { display: flex; transition: transform .55s cubic-bezier(.22,.9,.28,1); will-change: transform; }
+.slide { flex: 0 0 100%; padding: 2px; max-height: calc(100vh - 330px); overflow-y: auto; scrollbar-width: none; }
+.slide::-webkit-scrollbar { display: none; }
+.slide .card { margin: 8px 0; }
+.deck-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 2px 0; }
+.deck-nav button { padding: 9px 18px; }
+.deck-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex: 1; }
+.deck-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(124,143,184,.35); transition: all .3s ease; }
+.deck-dots span.on { background: #7a9bd8; transform: scale(1.45); }
+.deck-count { color: #7c8fb8; font-size: 13px; font-weight: 700; min-width: 44px; text-align: center; }
 </style>
 </head>
 <body>
@@ -1011,6 +1022,48 @@ function renderSoon(name) {
   flow.appendChild(card);
 }
 
+let deckIndex = 0;
+function deckify() {
+  const cards = Array.prototype.slice.call(flow.querySelectorAll(":scope > .card, :scope > .dayhead, :scope > .segmented"));
+  if (cards.length < 2) return;
+  const wrap = document.createElement("div"); wrap.className = "deck-wrap";
+  const deck = document.createElement("div"); deck.className = "deck";
+  cards.forEach(function (c) {
+    const slide = document.createElement("div"); slide.className = "slide";
+    slide.appendChild(c); deck.appendChild(slide);
+  });
+  wrap.appendChild(deck);
+  flow.appendChild(wrap);
+  const nav = document.createElement("div"); nav.className = "deck-nav";
+  nav.innerHTML = '<button class="ghost" data-deck="prev">Back</button><div class="deck-dots"></div><span class="deck-count"></span><button data-deck="next">Next</button>';
+  flow.appendChild(nav);
+  const dots = nav.querySelector(".deck-dots");
+  cards.forEach(function () { dots.appendChild(document.createElement("span")); });
+  function paint() {
+    deckIndex = Math.max(0, Math.min(deckIndex, cards.length - 1));
+    deck.style.transform = "translateX(-" + (deckIndex * 100) + "%)";
+    Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === deckIndex); });
+    nav.querySelector(".deck-count").textContent = (deckIndex + 1) + " / " + cards.length;
+  }
+  nav.querySelector('[data-deck="prev"]').addEventListener("click", function () { deckIndex--; paint(); });
+  nav.querySelector('[data-deck="next"]').addEventListener("click", function () { deckIndex++; paint(); });
+  let startX = null;
+  wrap.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  wrap.addEventListener("touchend", function (e) {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (dx < -45) deckIndex++;
+    if (dx > 45) deckIndex--;
+    startX = null; paint();
+  }, { passive: true });
+  wrap.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 30) {
+      deckIndex += e.deltaX > 0 ? 1 : -1; paint();
+    }
+  }, { passive: true });
+  paint();
+}
+
 function render() {
   document.getElementById("viewTitle").textContent =
     view === "today" ? "Today" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
@@ -1018,6 +1071,7 @@ function render() {
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
   else renderGate();
+  deckify();
 }
 
 document.querySelectorAll("#person button").forEach(function (btn) {
