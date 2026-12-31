@@ -425,6 +425,53 @@ function renderRooms() {
   rooms.forEach(function (room) { flow.appendChild(anchorCard(room)); });
 }
 
+function renderGate() {
+  flow.innerHTML = "";
+  const intro = document.createElement("section");
+  intro.className = "card";
+  intro.innerHTML =
+    '<span class="tag tag-house">gate</span><h2>Work before pleasure</h2>' +
+    "<p>Finite work, hard stop, then pleasure with a clean conscience. The gate is yours. Veto always honored.</p>";
+  flow.appendChild(intro);
+
+  const checks = anchors.concat([bodyMoves[today.getDay()]]);
+  const closedCount = checks.filter(function (m) {
+    return localStorage.getItem("housekeeper-" + dayKey + "-" + m.id);
+  }).length;
+  const status = document.createElement("section");
+  status.className = "card";
+  status.innerHTML =
+    '<span class="tag tag-self">today</span><h2>' + closedCount + " of " + checks.length + ' anchors closed</h2>' +
+    "<p>" + checks.map(function (m) {
+      const v = localStorage.getItem("housekeeper-" + dayKey + "-" + m.id);
+      return m.title + ": " + (v ? v : "open");
+    }).join("<br>") + "</p>" +
+    "<p>Couch counts. Skip closes. The gate opens on closure, not perfection.</p>";
+  flow.appendChild(status);
+
+  const work = document.createElement("section");
+  work.className = "card";
+  const gateKey = "housekeeper-gate-" + dayKey;
+  work.innerHTML =
+    '<span class="tag tag-house">work</span><h2>One work move, then stop</h2>' +
+    "<p>Pick the smallest first step from Today or Rooms. 60-second probe: starting counts, stopping counts.</p>" +
+    '<div class="row"><button data-act="open">Gate open: pleasure unlocked</button>' +
+    '<button class="ghost" data-act="veto">Veto today</button></div><p class="status"></p>';
+  const st = work.querySelector(".status");
+  function paint() {
+    const v = localStorage.getItem(gateKey);
+    st.textContent = v === "open" ? "Gate open. Enjoy it clean." : v === "veto" ? "Vetoed. Honored, no debt." : "";
+  }
+  paint();
+  work.querySelector('[data-act="open"]').addEventListener("click", function () {
+    localStorage.setItem(gateKey, "open"); paint();
+  });
+  work.querySelector('[data-act="veto"]').addEventListener("click", function () {
+    localStorage.setItem(gateKey, "veto"); paint();
+  });
+  flow.appendChild(work);
+}
+
 function renderSoon(name) {
   flow.innerHTML = "";
   const card = document.createElement("section");
@@ -440,7 +487,7 @@ function render() {
   if (view === "today") renderToday();
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
-  else renderSoon("Gate");
+  else renderGate();
 }
 
 document.querySelectorAll("#capacity button").forEach(function (btn) {
