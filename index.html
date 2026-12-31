@@ -145,6 +145,15 @@ h1 { font-size: 36px; margin: 2px 0 0; }
 .slide .card { display: flex; flex-direction: column; justify-content: center; }
 .slide .card .tag { align-self: flex-start; }
 @media (max-height: 700px) { .slide { height: calc(100dvh - 398px); min-height: 220px; } }
+
+/* ===== v25: Comfortaa voice across header, pills, tabs ===== */
+.kicker, .tag, .segmented button, .dock button, .deck-nav button, .deck-count {
+  font-family: Comfortaa, sans-serif;
+}
+.kicker { letter-spacing: .18em; }
+.tag { letter-spacing: .14em; }
+.segmented button { letter-spacing: .01em; }
+.dock button { letter-spacing: .02em; }
 </style>
 </head>
 <body>
@@ -866,6 +875,13 @@ function renderPrism() {
     '<p>Morning hour <input type="number" id="prismMorning" min="4" max="12" style="width:80px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.8)"> ' +
     'Wind-down hour <input type="number" id="prismWind" min="18" max="23" style="width:80px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.8)"></p>' +
     '<input type="text" id="myLine" placeholder="Your motivational line for Prism...">' +
+    '<p><strong>Voice presets</strong></p>' +
+    '<div class="row">' +
+    '<button class="ghost" data-preset="pearl">Pearl</button>' +
+    '<button class="ghost" data-preset="sister">Big Sister</button>' +
+    '<button class="ghost" data-preset="storm">Soft Storm</button>' +
+    '<button class="ghost" data-preset="bright">Bright</button>' +
+    '<button class="ghost" data-preset="deep">Deep Calm</button></div>' +
     '<div class="row"><button data-act="saveTune">Save tuning</button>' +
     '<button class="ghost" data-act="addLine">Add my line</button></div><p class="status"></p>';
   const tst = tune.querySelector(".status");
@@ -884,6 +900,31 @@ function renderPrism() {
   tune.querySelector("#voicePitch").value = localStorage.getItem("housekeeper-voice-pitch") || "1";
   tune.querySelector("#prismMorning").value = localStorage.getItem("housekeeper-prism-morning") || "8";
   tune.querySelector("#prismWind").value = localStorage.getItem("housekeeper-prism-winddown") || "21";
+  const presets = {
+    pearl:  { rate: "0.92", pitch: "1.08", line: "Pearl. Soft, close, unhurried. This is my voice now." },
+    sister: { rate: "0.98", pitch: "0.92", line: "Big Sister. Warm, direct, in your corner. This is my voice now." },
+    storm:  { rate: "0.88", pitch: "1.00", line: "Soft Storm. Calm on the surface, weather underneath. This is my voice now." },
+    bright: { rate: "1.05", pitch: "1.18", line: "Bright. Clear, awake, ready. This is my voice now." },
+    deep:   { rate: "0.90", pitch: "0.75", line: "Deep Calm. Low, steady, grounded. This is my voice now." }
+  };
+  tune.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const preset = presets[btn.dataset.preset];
+      const voices = ("speechSynthesis" in window) ? speechSynthesis.getVoices() : [];
+      const preferred = voices.filter(function (v) {
+        return /aria|jenny|zira|samantha|karen|moira|fiona|serena|female/i.test(v.name);
+      })[0] || voices.filter(function (v) { return v.lang && v.lang.indexOf("en") === 0; })[0];
+      if (preferred) {
+        localStorage.setItem("housekeeper-voice", preferred.name);
+        tune.querySelector("#voicePick").value = preferred.name;
+      }
+      localStorage.setItem("housekeeper-voice-rate", preset.rate);
+      localStorage.setItem("housekeeper-voice-pitch", preset.pitch);
+      tune.querySelector("#voiceRate").value = preset.rate;
+      tune.querySelector("#voicePitch").value = preset.pitch;
+      tst.textContent = speakText(preset.line);
+    });
+  });
   tune.querySelector('[data-act="saveTune"]').addEventListener("click", function () {
     localStorage.setItem("housekeeper-voice", tune.querySelector("#voicePick").value);
     localStorage.setItem("housekeeper-voice-rate", tune.querySelector("#voiceRate").value);
