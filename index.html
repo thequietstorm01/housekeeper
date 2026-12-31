@@ -41,6 +41,8 @@ button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) sa
 .dayhead { font-family: Comfortaa, sans-serif; font-size: 20px; margin: 26px 0 2px; color: #3c4f7d; }
 .dayhead.today { color: #c980a0; }
 .hidden { display: none; }
+input[type="text"] { width: 100%; border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.65); border-radius: 14px; padding: 12px 16px; font-size: 16px; font-family: inherit; color: #3c4f7d; margin-top: 10px; }
+input[type="text"]::placeholder { color: #7c8fb8; }
 </style>
 </head>
 <body>
@@ -72,6 +74,24 @@ const anchors = [
     sizes: { couch: "Toothbrush in hand. 30 seconds counts.", slow: "Brush, unhurried. Toothbrush in hand is step one.", standard: "Brush full, floss if it comes easy." } },
   { id: "bonnet", tag: "self", title: "Bonnet or scarf before bed",
     sizes: { couch: "Set it on the pillow.", slow: "Bonnet or scarf on before bed.", standard: "Hair gathered, bonnet or scarf on, edges laid." } }
+];
+
+// ---------- Body moves: one rotates in each day, sized by dial ----------
+const bodyMoves = [
+  { id: "legs", tag: "self", title: "Legs: firm pressure",
+    sizes: { couch: "30 seconds, one leg. Right calf first.", slow: "Firm calf pressure, right leg then left. No socks.", standard: "Both legs unhurried, firm pressure into the ankle." } },
+  { id: "shower", tag: "self", title: "Shower chain",
+    sizes: { couch: "Warm cloth: face, neck, underarms. A real alternative.", slow: "Step one only: turn the water on. The rest is momentum.", standard: "Full shower, your products, unhurried." } },
+  { id: "face", tag: "self", title: "Face + moisturize",
+    sizes: { couch: "One dab of moisturizer counts.", slow: "Warm cloth pass, then moisturize 60 seconds.", standard: "Warm cloth, moisturize face and hands, unhurried." } },
+  { id: "sensory", tag: "self", title: "Sensory downshift",
+    sizes: { couch: "Lights low. That is the whole move.", slow: "Dim lights, lower sound, one quiet minute.", standard: "Ten minutes low light, low sound, no phone. Rain energy." } },
+  { id: "hair", tag: "self", title: "Hair, your method",
+    sizes: { couch: "Conditioner in hand. Starting counts, stopping counts.", slow: "Detangle wet with conditioner in. One section counts.", standard: "Full method: detangle wet, moisturize damp, stretched pinned twists." } },
+  { id: "catch", tag: "self", title: "One catch",
+    sizes: { couch: "Notice the urge to explain once. Silence counts.", slow: "Catch the urge to explain. Convert to structure, or say nothing.", standard: "One catch, converted: what, by when, done looks like, consequence, close." } },
+  { id: "legs2", tag: "self", title: "Legs: firm pressure",
+    sizes: { couch: "30 seconds, one leg. Right calf first.", slow: "Firm calf pressure, right leg then left. No socks.", standard: "Both legs unhurried, firm pressure into the ankle." } }
 ];
 
 // ---------- Weekly schedule: owner, day, definition of done ----------
@@ -236,6 +256,12 @@ function dutyCard(duty, keyPrefix) {
 function renderToday() {
   flow.innerHTML = "";
   anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
+  flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
+  const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
+  own.forEach(function (title, i) {
+    flow.appendChild(anchorCard({ id: "own-" + i, tag: "house", title: title,
+      sizes: { couch: "Smallest first step counts.", slow: "One clear step, then decide.", standard: "Whole thing, unhurried." } }));
+  });
   const todays = duties.filter(function (d) { return d.day === today.getDay(); });
   todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
   const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
@@ -256,6 +282,44 @@ function renderToday() {
     render();
   });
   flow.appendChild(lowCard);
+
+  const tomorrowCard = document.createElement("section");
+  tomorrowCard.className = "card";
+  const savedTomorrow = localStorage.getItem("housekeeper-tomorrow") || "";
+  tomorrowCard.innerHTML =
+    '<span class="tag tag-self">self</span><h2>Name tomorrow tonight</h2>' +
+    "<p>One line. Tomorrow's first move. Couch version: skip it, yesterday dissolves anyway.</p>" +
+    '<input type="text" placeholder="Tomorrow first: ..." value="' + savedTomorrow.replace(/"/g, "&quot;") + '">' +
+    '<div class="row"><button data-act="save">Save</button></div><p class="status"></p>';
+  tomorrowCard.querySelector('[data-act="save"]').addEventListener("click", function () {
+    const val = tomorrowCard.querySelector("input").value.trim();
+    if (val) localStorage.setItem("housekeeper-tomorrow", val);
+    else localStorage.removeItem("housekeeper-tomorrow");
+    tomorrowCard.querySelector(".status").textContent = val ? "Held for tomorrow." : "Cleared.";
+  });
+  flow.appendChild(tomorrowCard);
+
+  const addCard = document.createElement("section");
+  addCard.className = "card";
+  addCard.innerHTML =
+    '<span class="tag tag-house">house</span><h2>Add your own move</h2>' +
+    "<p>It joins Today every day, sized by the dial. Yours to add, yours to clear.</p>" +
+    '<input type="text" placeholder="Move name...">' +
+    '<div class="row"><button data-act="add">Add move</button>' +
+    '<button class="ghost" data-act="clear">Clear mine</button></div><p class="status"></p>';
+  addCard.querySelector('[data-act="add"]').addEventListener("click", function () {
+    const val = addCard.querySelector("input").value.trim();
+    if (!val) return;
+    const list = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
+    list.push(val);
+    localStorage.setItem("housekeeper-own-moves", JSON.stringify(list));
+    render();
+  });
+  addCard.querySelector('[data-act="clear"]').addEventListener("click", function () {
+    localStorage.removeItem("housekeeper-own-moves");
+    render();
+  });
+  flow.appendChild(addCard);
 }
 
 function renderRoutines() {
@@ -320,6 +384,19 @@ function renderRoutines() {
     "<p>DoorDash doesn't erase duties. Dash night moves the duty to next evening.</p>" +
     "<p>Groceries are Aaron's. Bills, admin, car, yard are Aaron's, with advance notice if a house service risks interruption.</p>";
   flow.appendChild(rules);
+
+  const ledger = document.createElement("section");
+  ledger.className = "card";
+  const log = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
+  const weekLog = log.filter(function (e) { return e.day >= weekKey; });
+  const closed = weekLog.filter(function (e) { return e.choice === "done"; }).length;
+  const couched = weekLog.filter(function (e) { return e.choice === "couch"; }).length;
+  const skipped = weekLog.filter(function (e) { return e.choice === "skip"; }).length;
+  ledger.innerHTML =
+    '<span class="tag tag-both">ledger</span><h2>This week, just the record</h2>' +
+    "<p>Closed done: " + closed + ". Closed couch: " + couched + ". Closed skip: " + skipped + ".</p>" +
+    "<p>No scores. No streaks. Couch counts, skip closes, waiting waits for its owner.</p>";
+  flow.appendChild(ledger);
 }
 
 function renderSoon(name) {
