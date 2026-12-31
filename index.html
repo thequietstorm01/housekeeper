@@ -41,7 +41,7 @@ button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) sa
 .segmented button { flex: 1; background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 0; }
 .segmented button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }
 .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 6px; background: rgba(255,255,255,.5); backdrop-filter: blur(24px) saturate(1.7); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; padding: 6px; box-shadow: 0 12px 34px rgba(122,155,216,.24); z-index: 10; }
-.dock button { background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 20px; }
+.dock button { background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 14px; }
 .dock button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }
 .dayhead { font-family: Comfortaa, sans-serif; font-size: 20px; margin: 26px 0 2px; color: #3c4f7d; }
 .dayhead.today { color: #c980a0; }
@@ -80,6 +80,65 @@ input[type="text"]::placeholder { color: #7c8fb8; }
 .deck-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(124,143,184,.35); transition: all .3s ease; }
 .deck-dots span.on { background: #7a9bd8; transform: scale(1.45); }
 .deck-count { color: #7c8fb8; font-size: 13px; font-weight: 700; min-width: 44px; text-align: center; }
+.section-tabs { margin-top: 4px; }
+.prism-stage { text-align: center; padding: 34px 20px 26px; }
+.prism-stage .orb { width: 132px; height: 132px; margin: 10px auto 22px; }
+.prism-stage h2 { font-size: 34px; margin: 0 0 6px; }
+.prism-stage p { max-width: 320px; margin: 0 auto; }
+
+/* ===== v19: native-grade polish ===== */
+body { padding: 28px 18px 118px; }
+header, main { max-width: 440px; }
+.kicker { background: none; border: none; box-shadow: none; backdrop-filter: none; padding: 0 2px; color: #8a97b5; }
+h1 { font-size: 44px; margin: 6px 0 2px; }
+.sub { font-size: 15px; margin-bottom: 18px; }
+.card { border-radius: 26px; padding: 22px; margin: 12px 0;
+  background: linear-gradient(165deg, rgba(255,255,255,.78), rgba(255,255,255,.5));
+  box-shadow: 0 14px 36px rgba(99,125,190,.14), inset 0 1px 0 rgba(255,255,255,.95); }
+.card h2 { font-size: 23px; letter-spacing: -.01em; }
+.segmented { background: rgba(120,140,190,.14); border: none; backdrop-filter: blur(16px) saturate(1.5); padding: 3px; margin: 10px 0; }
+.segmented button { font-size: 14px; padding: 8px 0; border-radius: 999px; }
+.segmented button.active { background: rgba(255,255,255,.96); box-shadow: 0 3px 10px rgba(99,125,190,.18); }
+button { padding: 12px 22px; font-size: 15px; letter-spacing: -.01em; transition: transform .18s ease, box-shadow .18s ease; }
+button:active { transform: scale(.96); }
+.dock { bottom: 0; left: 0; right: 0; transform: none; border-radius: 0; justify-content: space-around;
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(248,250,255,.72); border: none; border-top: 1px solid rgba(255,255,255,.85);
+  backdrop-filter: blur(28px) saturate(1.8); box-shadow: 0 -8px 30px rgba(99,125,190,.12); }
+.dock button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 12px; font-size: 11px; font-weight: 700; border-radius: 16px; }
+.dock button svg { width: 23px; height: 23px; }
+.dock button.active { background: rgba(255,255,255,.9); color: #5b7fc4; box-shadow: 0 4px 14px rgba(99,125,190,.16); }
+.deck-nav button { padding: 10px 20px; }
+.slide { max-height: calc(100dvh - 360px); }
+#flow { animation: viewIn .45s cubic-bezier(.22,.9,.28,1); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+input[type="text"], select { border-radius: 16px; }
+
+/* ===== v21: see-through glass icons ===== */
+.dock button svg { opacity: .38; filter: drop-shadow(0 1px 2px rgba(255,255,255,.8)); transition: opacity .25s ease, transform .25s ease; }
+.dock button { color: rgba(90,110,160,.75); }
+.dock button.active { color: #4f6fb4; }
+.dock button.active svg { opacity: .92; transform: translateY(-1px); }
+
+/* ===== v23: fitted app shell, no dragging space ===== */
+html, body { height: 100%; }
+body { padding: 18px 16px 96px; overflow-x: hidden; }
+.kicker { font-size: 10px; }
+h1 { font-size: 36px; margin: 2px 0 0; }
+.sub { font-size: 13.5px; margin: 2px 0 12px; }
+.segmented { margin: 7px 0; }
+.segmented button { padding: 7px 0; font-size: 13.5px; }
+.slide { height: calc(100dvh - 372px); min-height: 300px; max-height: none; display: flex; overflow-y: auto; }
+.slide > .card, .slide > .dayhead { flex: 1; width: 100%; }
+.slide .card { margin: 6px 0; padding: 20px; }
+.deck-nav { margin-top: 8px; }
+.card h2 { font-size: 22px; margin: 10px 0 4px; }
+.row { margin-top: 14px; }
+@media (max-height: 700px) {
+  h1 { font-size: 30px; }
+  .sub { display: none; }
+  .slide { height: calc(100dvh - 318px); min-height: 260px; }
+}
 </style>
 </head>
 <body>
@@ -100,12 +159,16 @@ input[type="text"]::placeholder { color: #7c8fb8; }
 </header>
 <main id="flow"></main>
 <nav class="dock">
-  <button data-view="today" class="active">Today</button>
-  <button data-view="routines">Routines</button>
-  <button data-view="rooms">Rooms</button>
-  <button data-view="gate">Gate</button>
+  <button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M18.2 5.8l-1.1 1.1M6.9 17.1l-1.1 1.1"/></svg><span>Today</span></button>
+  <button data-view="prism"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c.5 0 1 .3 1.3.8l4.6 6.4c.4.6.4 1.4 0 2l-4.6 6.4c-.6.9-2 .9-2.6 0L6.1 12.6c-.4-.6-.4-1.4 0-2l4.6-6.4c.3-.5.8-.8 1.3-.8z"/><path d="M6.4 12h11.2M12 4.2v15.6" fill="none"/></svg><span>Prism</span></button>
+  <button data-view="routines"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.2" cy="6.5" r="1.15"/><circle cx="5.2" cy="12" r="1.15"/><circle cx="5.2" cy="17.5" r="1.15"/><path d="M9.4 6.5h9.2M9.4 12h9.2M9.4 17.5h6.4" fill="none"/></svg><span>Routines</span></button>
+  <button data-view="rooms"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 11.2c0-.5.2-1 .6-1.3l5.5-4.9c.7-.7 1.9-.7 2.6 0l5.5 4.9c.4.3.6.8.6 1.3v7.3c0 1-.8 1.9-1.9 1.9h-2.7c-.6 0-1-.5-1-1v-3.6c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v3.6c0 .5-.4 1-1 1H6.5c-1 0-1.9-.9-1.9-1.9z"/></svg><span>Rooms</span></button>
+  <button data-view="gate"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20.4V5.2c0-.9.7-1.6 1.6-1.6h8.2c1.2 0 1.9 1.3 1.3 2.4l-1.7 3 1.7 3c.6 1.1-.1 2.4-1.3 2.4H7.6" fill="rgba(255,255,255,.28)"/><path d="M3.8 20.4h4.4" fill="none"/></svg><span>Gate</span></button>
 </nav>
 <script>
+// ============================================================
+// DATA — anchors, body moves, rooms, duties, deadlines
+// ============================================================
 // ---------- Your upkeep anchors: first step first, chain not list ----------
 const anchors = [
   { id: "water", tag: "self", title: "Water",
@@ -209,6 +272,9 @@ const repairs = [
     done: "Fully assembled and stable, screws bought ahead of time." }
 ];
 
+// ============================================================
+// STATE
+// ============================================================
 const today = new Date();
 const dayKey = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
 const weekKey = (function () {
@@ -225,6 +291,7 @@ document.getElementById("dateline").textContent =
 let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
 let view = "today";
 let person = "all";
+let todaySection = "self";
 let who = localStorage.getItem("housekeeper-who") || "cortney";
 const flow = document.getElementById("flow");
 
@@ -247,6 +314,9 @@ function logClosure(move, choice) {
   localStorage.setItem("housekeeper-log", JSON.stringify(log));
 }
 
+// ============================================================
+// CARD BUILDERS
+// ============================================================
 function anchorCard(move) {
   const card = document.createElement("section");
   card.className = "card";
@@ -310,6 +380,9 @@ function dutyCard(duty, keyPrefix) {
   return card;
 }
 
+// ============================================================
+// PRISM — conversation, proactive voice, commands
+// ============================================================
 let stayTimer = null;
 let convoOn = false;
 let convoRec = null;
@@ -546,6 +619,9 @@ function handleCommand(raw) {
   return speakText("I heard: " + raw + ". Try: what's next, done, couch, skip, low day, or open routines.");
 }
 
+// ============================================================
+// VIEWS — Today (Self / House / Tonight), Prism, Routines, Rooms, Gate
+// ============================================================
 const mavenMoves = [
   { id: "maven-toys", title: "Toys in the bin" },
   { id: "maven-hamper", title: "Clothes in the hamper" },
@@ -601,6 +677,95 @@ function renderToday() {
   if (who === "maven") { renderMaven(); return; }
   if (who === "aaron") { renderAaronToday(); return; }
   flow.innerHTML = "";
+  const tabs = document.createElement("div");
+  tabs.className = "segmented section-tabs";
+  [["self", "Self"], ["house", "House"], ["tonight", "Tonight"]].forEach(function (pair) {
+    const b = document.createElement("button");
+    b.textContent = pair[1];
+    if (todaySection === pair[0]) b.className = "active";
+    b.addEventListener("click", function () { todaySection = pair[0]; deckIndex = 0; render(); });
+    tabs.appendChild(b);
+  });
+  flow.appendChild(tabs);
+  if (todaySection === "self") {
+  anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
+  flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
+  const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
+  own.forEach(function (title, i) {
+    flow.appendChild(anchorCard({ id: "own-" + i, tag: "house", title: title,
+      sizes: { couch: "Smallest first step counts.", slow: "One clear step, then decide.", standard: "Whole thing, unhurried." } }));
+  });
+  }
+  const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
+  if (todaySection === "house") {
+  const todays = duties.filter(function (d) { return d.day === today.getDay(); });
+  todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
+  daily.forEach(function (d) {
+    const copy = Object.assign({}, d);
+    if (copy.id === "dinner" && lowDay) { copy.owner = "aaron"; copy.title = "Dinner: Aaron (low day named)"; }
+    flow.appendChild(dutyCard(copy, dayKey));
+  });
+  }
+  if (todaySection === "tonight") {
+  const lowCard = document.createElement("section");
+  lowCard.className = "card";
+  lowCard.innerHTML =
+    '<span class="tag tag-self">self</span><h2>Low day?</h2>' +
+    "<p>Name it by 6pm and dinner becomes Aaron's. No guilt either way.</p>" +
+    '<div class="row"><button data-act="low">' + (lowDay ? "Low day named" : "Name low day") + "</button></div>";
+  lowCard.querySelector('[data-act="low"]').addEventListener("click", function () {
+    if (localStorage.getItem("housekeeper-lowday-" + dayKey)) localStorage.removeItem("housekeeper-lowday-" + dayKey);
+    else localStorage.setItem("housekeeper-lowday-" + dayKey, "1");
+    render();
+  });
+  flow.appendChild(lowCard);
+
+  const tomorrowCard = document.createElement("section");
+  tomorrowCard.className = "card";
+  const savedTomorrow = localStorage.getItem("housekeeper-tomorrow") || "";
+  tomorrowCard.innerHTML =
+    '<span class="tag tag-self">self</span><h2>Name tomorrow tonight</h2>' +
+    "<p>One line. Tomorrow's first move. Couch version: skip it, yesterday dissolves anyway.</p>" +
+    '<input type="text" placeholder="Tomorrow first: ..." value="' + savedTomorrow.replace(/"/g, "&quot;") + '">' +
+    '<div class="row"><button data-act="save">Save</button></div><p class="status"></p>';
+  tomorrowCard.querySelector('[data-act="save"]').addEventListener("click", function () {
+    const val = tomorrowCard.querySelector("input").value.trim();
+    if (val) localStorage.setItem("housekeeper-tomorrow", val);
+    else localStorage.removeItem("housekeeper-tomorrow");
+    tomorrowCard.querySelector(".status").textContent = val ? "Held for tomorrow." : "Cleared.";
+  });
+  flow.appendChild(tomorrowCard);
+
+  const addCard = document.createElement("section");
+  addCard.className = "card";
+  addCard.innerHTML =
+    '<span class="tag tag-house">house</span><h2>Add your own move</h2>' +
+    "<p>It joins Today every day, sized by the dial. Yours to add, yours to clear.</p>" +
+    '<input type="text" placeholder="Move name...">' +
+    '<div class="row"><button data-act="add">Add move</button>' +
+    '<button class="ghost" data-act="clear">Clear mine</button></div><p class="status"></p>';
+  addCard.querySelector('[data-act="add"]').addEventListener("click", function () {
+    const val = addCard.querySelector("input").value.trim();
+    if (!val) return;
+    const list = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
+    list.push(val);
+    localStorage.setItem("housekeeper-own-moves", JSON.stringify(list));
+    render();
+  });
+  addCard.querySelector('[data-act="clear"]').addEventListener("click", function () {
+    localStorage.removeItem("housekeeper-own-moves");
+    render();
+  });
+  flow.appendChild(addCard);
+  }
+}
+
+function renderPrism() {
+  flow.innerHTML = "";
+  const stage = document.createElement("section");
+  stage.className = "card prism-stage";
+  stage.innerHTML = '<span class="tag tag-self">prism</span><div class="orb"></div><h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
+  flow.appendChild(stage);
   const voiceCard = document.createElement("section");
   voiceCard.className = "card";
   voiceCard.innerHTML =
@@ -608,7 +773,6 @@ function renderToday() {
     "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
     '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
     '<button class="ghost" data-act="stay">Stay 10 minutes</button></div>' +
-    '<div class="orb"></div>' +
     '<div class="row"><button data-act="convo">Conversation with Prism</button>' +
     '<button class="ghost" data-act="listen">Talk to Housekeeper</button></div>' +
     '<input type="text" placeholder="Or type a command: what\'s next, done, couch, low day...">' +
@@ -731,71 +895,6 @@ function renderToday() {
     tst.textContent = speakText(val);
   });
   flow.appendChild(tune);
-  anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
-  flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
-  const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
-  own.forEach(function (title, i) {
-    flow.appendChild(anchorCard({ id: "own-" + i, tag: "house", title: title,
-      sizes: { couch: "Smallest first step counts.", slow: "One clear step, then decide.", standard: "Whole thing, unhurried." } }));
-  });
-  const todays = duties.filter(function (d) { return d.day === today.getDay(); });
-  todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
-  const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
-  daily.forEach(function (d) {
-    const copy = Object.assign({}, d);
-    if (copy.id === "dinner" && lowDay) { copy.owner = "aaron"; copy.title = "Dinner: Aaron (low day named)"; }
-    flow.appendChild(dutyCard(copy, dayKey));
-  });
-  const lowCard = document.createElement("section");
-  lowCard.className = "card";
-  lowCard.innerHTML =
-    '<span class="tag tag-self">self</span><h2>Low day?</h2>' +
-    "<p>Name it by 6pm and dinner becomes Aaron's. No guilt either way.</p>" +
-    '<div class="row"><button data-act="low">' + (lowDay ? "Low day named" : "Name low day") + "</button></div>";
-  lowCard.querySelector('[data-act="low"]').addEventListener("click", function () {
-    if (localStorage.getItem("housekeeper-lowday-" + dayKey)) localStorage.removeItem("housekeeper-lowday-" + dayKey);
-    else localStorage.setItem("housekeeper-lowday-" + dayKey, "1");
-    render();
-  });
-  flow.appendChild(lowCard);
-
-  const tomorrowCard = document.createElement("section");
-  tomorrowCard.className = "card";
-  const savedTomorrow = localStorage.getItem("housekeeper-tomorrow") || "";
-  tomorrowCard.innerHTML =
-    '<span class="tag tag-self">self</span><h2>Name tomorrow tonight</h2>' +
-    "<p>One line. Tomorrow's first move. Couch version: skip it, yesterday dissolves anyway.</p>" +
-    '<input type="text" placeholder="Tomorrow first: ..." value="' + savedTomorrow.replace(/"/g, "&quot;") + '">' +
-    '<div class="row"><button data-act="save">Save</button></div><p class="status"></p>';
-  tomorrowCard.querySelector('[data-act="save"]').addEventListener("click", function () {
-    const val = tomorrowCard.querySelector("input").value.trim();
-    if (val) localStorage.setItem("housekeeper-tomorrow", val);
-    else localStorage.removeItem("housekeeper-tomorrow");
-    tomorrowCard.querySelector(".status").textContent = val ? "Held for tomorrow." : "Cleared.";
-  });
-  flow.appendChild(tomorrowCard);
-
-  const addCard = document.createElement("section");
-  addCard.className = "card";
-  addCard.innerHTML =
-    '<span class="tag tag-house">house</span><h2>Add your own move</h2>' +
-    "<p>It joins Today every day, sized by the dial. Yours to add, yours to clear.</p>" +
-    '<input type="text" placeholder="Move name...">' +
-    '<div class="row"><button data-act="add">Add move</button>' +
-    '<button class="ghost" data-act="clear">Clear mine</button></div><p class="status"></p>';
-  addCard.querySelector('[data-act="add"]').addEventListener("click", function () {
-    const val = addCard.querySelector("input").value.trim();
-    if (!val) return;
-    const list = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
-    list.push(val);
-    localStorage.setItem("housekeeper-own-moves", JSON.stringify(list));
-    render();
-  });
-  addCard.querySelector('[data-act="clear"]').addEventListener("click", function () {
-    localStorage.removeItem("housekeeper-own-moves");
-    render();
-  });
-  flow.appendChild(addCard);
 }
 
 function renderRoutines() {
@@ -1013,18 +1112,12 @@ function renderGate() {
   flow.appendChild(work);
 }
 
-function renderSoon(name) {
-  flow.innerHTML = "";
-  const card = document.createElement("section");
-  card.className = "card";
-  card.innerHTML = '<span class="tag tag-house">house</span><h2>' + name + "</h2>" +
-    "<p>Not built yet. Today and Routines carry the house for now. This view comes after they hold.</p>";
-  flow.appendChild(card);
-}
-
+// ============================================================
+// DECK — swipe navigation, no endless scroll
+// ============================================================
 let deckIndex = 0;
 function deckify() {
-  const cards = Array.prototype.slice.call(flow.querySelectorAll(":scope > .card, :scope > .dayhead, :scope > .segmented"));
+  const cards = Array.prototype.slice.call(flow.querySelectorAll(":scope > .card, :scope > .dayhead"));
   if (cards.length < 2) return;
   const wrap = document.createElement("div"); wrap.className = "deck-wrap";
   const deck = document.createElement("div"); deck.className = "deck";
@@ -1066,8 +1159,9 @@ function deckify() {
 
 function render() {
   document.getElementById("viewTitle").textContent =
-    view === "today" ? "Today" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
+    view === "today" ? "Today" : view === "prism" ? "Prism" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
   if (view === "today") renderToday();
+  else if (view === "prism") renderPrism();
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
   else renderGate();
