@@ -155,6 +155,26 @@ h1 { font-size: 36px; margin: 2px 0 0; }
 .segmented button { letter-spacing: .01em; }
 .dock button { letter-spacing: .02em; }
 .undo-btn { padding: 6px 14px; font-size: 13px; margin-left: 8px; }
+
+/* ===== v32: one bar only — person and capacity become quiet pills ===== */
+.quiet-row { display: flex; gap: 8px; margin: 10px 0 2px; }
+.quiet-pill { padding: 7px 16px; font-size: 13px; font-family: Comfortaa, sans-serif;
+  background: rgba(255,255,255,.5); backdrop-filter: blur(14px) saturate(1.5);
+  color: #5b7fc4; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(122,155,216,.12); }
+.quiet-pill span { opacity: .55; margin-left: 6px; }
+
+/* ===== v33: page scrolls again — deck fits content, never traps it ===== */
+html, body { height: auto; }
+body { overflow-y: auto; }
+.deck { align-items: flex-start; }
+.slide { height: auto; min-height: 0; max-height: none; overflow: visible; }
+.slide .card { min-height: 340px; }
+@media (max-height: 700px) { .slide { height: auto; min-height: 0; } .slide .card { min-height: 280px; } }
+
+/* ===== v34: scroll unchained — nothing intercepts vertical movement ===== */
+html, body { height: auto !important; overflow-y: auto !important; }
+.deck-wrap, .deck, .slide { touch-action: pan-y; }
+.slide { display: block; overflow: visible !important; }
 </style>
 </head>
 <body>
@@ -162,15 +182,9 @@ h1 { font-size: 36px; margin: 2px 0 0; }
   <p class="kicker">Housekeeper</p>
   <h1 id="viewTitle">Today</h1>
   <p class="sub" id="dateline"></p>
-  <div class="segmented" id="person">
-    <button data-person="cortney" class="active">Cortney</button>
-    <button data-person="aaron">Aaron</button>
-    <button data-person="maven">Maven</button>
-  </div>
-  <div class="segmented" id="capacity">
-    <button data-cap="couch">Couch</button>
-    <button data-cap="slow" class="active">Slow</button>
-    <button data-cap="standard">Standard</button>
+  <div class="quiet-row">
+    <button class="quiet-pill" id="personCycle">Cortney<span>▾</span></button>
+    <button class="quiet-pill" id="capCycle">Slow<span>▾</span></button>
   </div>
 </header>
 <main id="flow"></main>
@@ -1204,11 +1218,6 @@ function deckify() {
     if (dx > 45) deckIndex--;
     startX = null; paint();
   }, { passive: true });
-  wrap.addEventListener("wheel", function (e) {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 30) {
-      deckIndex += e.deltaX > 0 ? 1 : -1; paint();
-    }
-  }, { passive: true });
   paint();
 }
 
@@ -1223,35 +1232,31 @@ function render() {
   deckify();
 }
 
-document.querySelectorAll("#person button").forEach(function (btn) {
-  btn.classList.toggle("active", btn.dataset.person === who);
-  btn.addEventListener("click", function () {
-    who = btn.dataset.person;
-    localStorage.setItem("housekeeper-who", who);
-    if (who === "maven") speakText("Hi Maven. Your turn.");
-    if (who === "aaron") speakText("Aaron view. Duties and deadlines only.");
-    document.querySelectorAll("#person button").forEach(function (b) {
-      b.classList.toggle("active", b === btn);
-    });
-    render();
-  });
+const personOrder = ["cortney", "aaron", "maven"];
+const capOrder = ["couch", "slow", "standard"];
+function paintQuiet() {
+  document.getElementById("personCycle").innerHTML = ownerLabel(who) + "<span>▾</span>";
+  document.getElementById("capCycle").innerHTML = capacity.charAt(0).toUpperCase() + capacity.slice(1) + "<span>▾</span>";
+}
+document.getElementById("personCycle").addEventListener("click", function () {
+  who = personOrder[(personOrder.indexOf(who) + 1) % personOrder.length];
+  localStorage.setItem("housekeeper-who", who);
+  if (who === "maven") speakText("Hi Maven. Your turn.");
+  if (who === "aaron") speakText("Aaron view. Duties and deadlines only.");
+  if (who === "cortney") speakText("Back to you, Storm.");
+  paintQuiet(); deckIndex = 0; render();
 });
-document.querySelectorAll("#capacity button").forEach(function (btn) {
-  btn.classList.toggle("active", btn.dataset.cap === capacity);
-  btn.addEventListener("click", function () {
-    capacity = btn.dataset.cap;
-    localStorage.setItem("housekeeper-capacity", capacity);
-    if (localStorage.getItem("housekeeper-prism") === "on" && who === "cortney") {
-      speakText(capacity === "couch" ? "Couch day. Everything shrinks. Couch counts." :
-        capacity === "slow" ? "Slow day. One next thing at a time." :
-        "Standard day. Full size, unhurried.");
-    }
-    document.querySelectorAll("#capacity button").forEach(function (b) {
-      b.classList.toggle("active", b === btn);
-    });
-    render();
-  });
+document.getElementById("capCycle").addEventListener("click", function () {
+  capacity = capOrder[(capOrder.indexOf(capacity) + 1) % capOrder.length];
+  localStorage.setItem("housekeeper-capacity", capacity);
+  if (localStorage.getItem("housekeeper-prism") === "on" && who === "cortney") {
+    speakText(capacity === "couch" ? "Couch day. Everything shrinks. Couch counts." :
+      capacity === "slow" ? "Slow day. One next thing at a time." :
+      "Standard day. Full size, unhurried.");
+  }
+  paintQuiet(); render();
 });
+paintQuiet();
 
 document.querySelectorAll(".dock button").forEach(function (btn) {
   btn.addEventListener("click", function () {
