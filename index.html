@@ -1,125 +1,367 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Housekeeper</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Housekeeper</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; min-height: 100vh; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3c4f7d; line-height: 1.6; padding: 48px 20px 64px; background:
-    radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.45), transparent 60%),
-    radial-gradient(700px 500px at 85% 25%, rgba(232,168,200,.40), transparent 60%),
-    radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.45), transparent 60%),
-    linear-gradient(#f2f6ff, #e4ebff); background-attachment: fixed; }
-  header, main { max-width: 430px; margin: 0 auto; }
-  .kicker { display: inline-block; background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 16px rgba(122,155,216,.14); border-radius: 999px; padding: 5px 14px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #7c8fb8; }
-  h1 { font-family: Comfortaa, sans-serif; font-size: 56px; letter-spacing: -.01em; margin: 12px 0 4px; background: linear-gradient(100deg, #7a9bd8 20%, #ffffff 45%, #b9a7e6 60%, #7a9bd8 80%); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
-  @keyframes shimmer { to { background-position: 200% 0; } }
-  .sub { color: #7c8fb8; margin-top: 0; font-size: 17px; }
-  .card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42)); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); border: 1px solid rgba(255,255,255,.85); border-radius: 28px; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 18px 44px rgba(122,155,216,.20); padding: 24px; margin-top: 18px; }
-  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%); transform: translateX(-120%); animation: sheen 9s ease-in-out infinite; pointer-events: none; }
-  @keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-  .tag { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-  .tag-house { background: #e7def7; } .tag-maven { background: #f9e3ee; } .tag-self { background: #d8efe9; }
-  .card h2 { font-family: Comfortaa, sans-serif; font-size: 24px; margin: 12px 0 4px; }
-  .card p { color: #7c8fb8; margin: 4px 0; }
-  .row { display: flex; gap: 10px; margin-top: 16px; }
-  button { border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 11px 24px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; background: linear-gradient(160deg, #d99ab6, #c980a0); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 20px rgba(201,128,160,.35); transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
-  button:active { transform: scale(.94); }
-  button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) saturate(1.5); color: #3c4f7d; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px rgba(122,155,216,.16); }
-  .status { color: #3f9a88; font-weight: 700; min-height: 24px; }
-.segmented { display: flex; gap: 4px; background: rgba(255,255,255,.45); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; padding: 4px; margin-top: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 24px rgba(122,155,216,.16); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-height: 100vh; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3c4f7d; line-height: 1.6; padding: 48px 20px 110px; background:
+  radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.45), transparent 60%),
+  radial-gradient(700px 500px at 85% 25%, rgba(232,168,200,.40), transparent 60%),
+  radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.45), transparent 60%),
+  linear-gradient(#f2f6ff, #e4ebff); background-attachment: fixed; }
+header, main { max-width: 430px; margin: 0 auto; }
+.kicker { display: inline-block; background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 6px 20px rgba(122,155,216,.16); border-radius: 999px; padding: 4px 14px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #7c8fb8; }
+h1 { font-family: Comfortaa, sans-serif; font-size: 56px; letter-spacing: -.01em; margin: 12px 0 4px; background: linear-gradient(100deg, #7a9bd8 20%, #ffffff 45%, #b9a7e6 60%, #7a9bd8 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
+@keyframes shimmer { to { background-position: 200% 0; } }
+.sub { color: #7c8fb8; margin-top: 0; font-size: 17px; }
+.card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42)); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; box-shadow: 0 10px 34px rgba(122,155,216,.16), inset 0 1px 0 rgba(255,255,255,.9); padding: 20px; margin: 16px 0; }
+.card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%); transform: translateX(-120%); animation: sheen 9s ease-in-out infinite; pointer-events: none; }
+@keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.tag { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.tag-house { background: #e7def7; } .tag-maven { background: #f9e3ee; } .tag-self { background: #d8efe9; }
+.tag-cortney { background: #d8efe9; } .tag-aaron { background: #e7def7; } .tag-both { background: #eef3ff; }
+.card h2 { font-family: Comfortaa, sans-serif; font-size: 24px; margin: 12px 0 4px; }
+.card p { color: #7c8fb8; margin: 4px 0; }
+.card .done-def { font-size: 14px; }
+.row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+button { border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 11px 24px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; background: linear-gradient(160deg, rgba(143,184,236,.85), rgba(185,167,230,.85)); color: #ffffff; box-shadow: 0 6px 18px rgba(122,155,216,.28); }
+button:active { transform: scale(.94); }
+button.ghost { background: rgba(255,255,255,.55); backdrop-filter: blur(14px) saturate(1.5); color: #3c4f7d; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(122,155,216,.14); }
+.status { color: #3f9a88; font-weight: 700; min-height: 24px; }
+.status.waiting { color: #c980a0; }
+.segmented { display: flex; gap: 4px; background: rgba(255,255,255,.45); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; padding: 4px; margin: 14px 0; }
 .segmented button { flex: 1; background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 0; }
 .segmented button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }
-.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 6px; background: rgba(255,255,255,.5); backdrop-filter: blur(24px) saturate(1.8); border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 44px rgba(122,155,216,.28); }
+.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 6px; background: rgba(255,255,255,.5); backdrop-filter: blur(24px) saturate(1.7); border: 1px solid rgba(255,255,255,.8); border-radius: 999px; padding: 6px; box-shadow: 0 12px 34px rgba(122,155,216,.24); z-index: 10; }
 .dock button { background: transparent; color: #7c8fb8; box-shadow: none; border: none; padding: 9px 20px; }
-.dock button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }</style>
+.dock button.active { background: rgba(255,255,255,.92); color: #3c4f7d; box-shadow: 0 4px 14px rgba(122,155,216,.22); }
+.dayhead { font-family: Comfortaa, sans-serif; font-size: 20px; margin: 26px 0 2px; color: #3c4f7d; }
+.dayhead.today { color: #c980a0; }
+.hidden { display: none; }
+</style>
 </head>
 <body>
 <header>
   <p class="kicker">Housekeeper</p>
-  <h1>Today</h1>
+  <h1 id="viewTitle">Today</h1>
   <p class="sub" id="dateline"></p>
   <div class="segmented" id="capacity">
-  <button data-cap="couch">Couch</button>
-  <button data-cap="slow" class="active">Slow</button>
-  <button data-cap="standard">Standard</button>
-</div>
+    <button data-cap="couch">Couch</button>
+    <button data-cap="slow" class="active">Slow</button>
+    <button data-cap="standard">Standard</button>
+  </div>
 </header>
-<main id="flow"></main> <nav class="dock">
-  <button class="active">Today</button>
-  <button>Rooms</button>
-  <button>Routines</button>
-  <button>Gate</button>
-</nav> <script>
-  const moves = [
-    { id: "counter", tag: "house", title: "Clear one kitchen-counter spot",
-      sizes: { couch: "Move 3 things off the counter.", slow: "60 seconds clearing one spot.", standard: "Clear and wipe the whole counter run." } },
-    { id: "dim", tag: "self", title: "Dim and quiet, no phone",
-      sizes: { couch: "Dim one light, phone face-down.", slow: "60 seconds dim and quiet, no phone.", standard: "Ten minutes low light, no screens, just breathe." } }
-  ];
+<main id="flow"></main>
+<nav class="dock">
+  <button data-view="today" class="active">Today</button>
+  <button data-view="routines">Routines</button>
+  <button data-view="rooms">Rooms</button>
+  <button data-view="gate">Gate</button>
+</nav>
+<script>
+// ---------- Your upkeep anchors: first step first, chain not list ----------
+const anchors = [
+  { id: "water", tag: "self", title: "Water",
+    sizes: { couch: "Three sips. Glass by the bed.", slow: "One full glass of water.", standard: "One full glass, then refill it for later." } },
+  { id: "eat", tag: "self", title: "Eat sitting down",
+    sizes: { couch: "One bite, sitting down. That counts.", slow: "Sit down with your own food. Real bites.", standard: "A full seated meal or snack you actually like." } },
+  { id: "teeth", tag: "self", title: "Teeth",
+    sizes: { couch: "Toothbrush in hand. 30 seconds counts.", slow: "Brush, unhurried. Toothbrush in hand is step one.", standard: "Brush full, floss if it comes easy." } },
+  { id: "bonnet", tag: "self", title: "Bonnet or scarf before bed",
+    sizes: { couch: "Set it on the pillow.", slow: "Bonnet or scarf on before bed.", standard: "Hair gathered, bonnet or scarf on, edges laid." } }
+];
 
-  const today = new Date();
-  const dayKey = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
-  document.getElementById("dateline").textContent =
-    today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) +
-    " · What's next, sized to your capacity. Couch counts.";
+// ---------- Weekly schedule: owner, day, definition of done ----------
+// day: 0 Sunday ... 6 Saturday
+const duties = [
+  { id: "kitchen-deep", day: 1, owner: "cortney", title: "Kitchen deep",
+    done: "Counters cleared and wiped, stove wiped, fridge leftovers tossed, floor swept, trash out.",
+    couch: "Counters + trash only." },
+  { id: "bathrooms", day: 2, owner: "aaron", title: "Bathrooms",
+    done: "Toilets, sinks, mirrors wiped. Trash out. Towels swapped if needed. Permanent assignment.",
+    couch: "Toilets and sinks wiped, trash out." },
+  { id: "laundromat", day: 3, owner: "aaron", title: "Laundromat run",
+    done: "Staged bags washed, dried, clean laundry back in the house. Cortney folds and puts away. If Wednesday fails, by Saturday.",
+    couch: "One bag run counts." },
+  { id: "maven-room", day: 4, owner: "cortney", title: "Maven's room",
+    done: "Toys sorted to bins, floor walkable, laundry to hamper, bedding straight.",
+    couch: "Toys into one bin, floor path clear." },
+  { id: "floors", day: 5, owner: "aaron", title: "Floors",
+    done: "Sweep or vacuum living room, kitchen, hallway. Mop kitchen if needed. Vacuum put away.",
+    couch: "Living room and kitchen only." },
+  { id: "bedroom-closet", day: 6, owner: "alternate", title: "Bedroom + closet",
+    done: "Floor clear, bed made, laundry handled, surfaces straight. Nothing shoved into another room.",
+    couch: "Floor clear and bed made." },
+  { id: "sunday-reset", day: 0, owner: "both", title: "Reset + groceries",
+    done: "30 minutes: fridge check, grocery list written together, Aaron does the grocery run, week reviewed. Just the ledger.",
+    couch: "List written, groceries ordered or run done." }
+];
 
-  let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
-  const flow = document.getElementById("flow");
+// ---------- Daily duties ----------
+const daily = [
+  { id: "maven-day", owner: "cortney", title: "Maven care, daytime",
+    done: "Meals, dressing, play, naps. Named work, not background." },
+  { id: "kitchen-reset", owner: "cortney", title: "Kitchen daytime reset",
+    done: "Dishes into dishwasher as used, counters wiped after meals." },
+  { id: "laundry-stage", owner: "cortney", title: "Laundry staging",
+    done: "Dirty laundry gathered into bags ready for the laundromat. Fold and put away clean laundry when it returns.",
+    couch: "One armful into one bag counts." },
+  { id: "dinner", owner: "cortney", title: "Dinner lead",
+    done: "Cortney cooks on capacity days. Low day named by 6pm flips dinner to Aaron: cook, leftovers, or takeout he arranges." },
+  { id: "trash-living", owner: "aaron", title: "Trash + living room reset",
+    done: "Trash out if full, kitchen and bathroom bags checked. Floor clear, toys into bin, couch area straight." },
+  { id: "dishes-night", owner: "aaron", title: "Dishes on Cortney-cook nights",
+    done: "Dishes handled and dishwasher unloaded on nights Cortney cooks." },
+  { id: "bath-bedtime", owner: "both", title: "Bath + bedtime together",
+    done: "One runs bath, the other does pajamas, book, bed. Swap by energy. Both present." },
+  { id: "nightly-close", owner: "both", title: "Nightly closing, 10 minutes max",
+    done: "Sink empty or dishwasher running, floors walkable, tomorrow's clothes laid out." }
+];
 
-  function logClosure(move, choice) {
-    const log = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
-    log.push({ day: dayKey, move: move.id, tag: move.tag, choice: choice, capacity: capacity, hour: new Date().getHours() });
-    localStorage.setItem("housekeeper-log", JSON.stringify(log));
-  }
+// ---------- January repair deadlines (Aaron) ----------
+const repairs = [
+  { id: "repair-jan3", date: "2027-01-03", title: "Garbage disposal + toilets",
+    done: "Disposal fixed, tested, drains, no leaks. Toilets screwed back in place." },
+  { id: "repair-jan10", date: "2027-01-10", title: "Dishwasher + bedroom/desk",
+    done: "Dishwasher full cycle tested, drains, no leaks. Bedroom cleaned, closet cleared, desk moved in." },
+  { id: "repair-jan17", date: "2027-01-17", title: "Wall hole",
+    done: "Patched, sanded, painted to match. Not just spackled." },
+  { id: "repair-jan24", date: "2027-01-24", title: "Entertainment center",
+    done: "Fully assembled and stable, screws bought ahead of time." }
+];
 
-  function render() {
-    flow.innerHTML = "";
-    moves.forEach(function (move) {
-      const card = document.createElement("section");
-      card.className = "card";
-      card.innerHTML =
-        '<span class="tag tag-' + move.tag + '">' + move.tag + "</span>" +
-        "<h2>" + move.title + "</h2>" +
-        "<p>" + move.sizes[capacity] + "</p>" +
-        '<div class="row">' +
-        '<button data-choice="done">Done</button>' +
-        '<button class="ghost" data-choice="couch">Couch</button>' +
-        '<button class="ghost" data-choice="skip">Skip</button>' +
-        "</div>" +
-        '<p class="status"></p>';
+const today = new Date();
+const dayKey = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
+const weekKey = (function () {
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  d.setDate(d.getDate() - d.getDay());
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+})();
+const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-      const status = card.querySelector(".status");
-      const saved = localStorage.getItem("housekeeper-" + dayKey + "-" + move.id);
-      if (saved) status.textContent = "Closed: " + saved + ".";
+document.getElementById("dateline").textContent =
+  today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) +
+  " · What's next, sized to your capacity. Couch counts.";
 
-      card.querySelectorAll("button").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          localStorage.setItem("housekeeper-" + dayKey + "-" + move.id, btn.dataset.choice);
-          logClosure(move, btn.dataset.choice);
-          status.textContent = "Closed: " + btn.dataset.choice + ".";
-        });
-      });
+let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
+let view = "today";
+let person = "all";
+const flow = document.getElementById("flow");
 
-      flow.appendChild(card);
-    });
-  }
+// Saturday alternation: Week A Aaron, Week B Cortney. Tap to correct.
+function saturdayOwner() {
+  const override = localStorage.getItem("housekeeper-sat-" + weekKey);
+  if (override) return override;
+  const start = new Date(2026, 11, 27); // Sunday of the first schedule week
+  const weeks = Math.floor((today - start) / (7 * 24 * 60 * 60 * 1000));
+  return weeks % 2 === 0 ? "aaron" : "cortney";
+}
+function ownerOf(duty) { return duty.owner === "alternate" ? saturdayOwner() : duty.owner; }
+function ownerLabel(owner) {
+  return owner === "cortney" ? "Cortney" : owner === "aaron" ? "Aaron" : owner === "both" ? "Both" : "Maven";
+}
 
-  document.querySelectorAll("#capacity button").forEach(function (btn) {
-    btn.classList.toggle("active", btn.dataset.cap === capacity);
+function logClosure(move, choice) {
+  const log = JSON.parse(localStorage.getItem("housekeeper-log") || "[]");
+  log.push({ day: dayKey, move: move.id, tag: move.tag || move.owner, choice: choice, capacity: capacity, hour: new Date().getHours() });
+  localStorage.setItem("housekeeper-log", JSON.stringify(log));
+}
+
+function anchorCard(move) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML =
+    '<span class="tag tag-' + move.tag + '">' + move.tag + "</span>" +
+    "<h2>" + move.title + "</h2>" +
+    "<p>" + move.sizes[capacity] + "</p>" +
+    '<div class="row">' +
+    '<button data-choice="done">Done</button>' +
+    '<button class="ghost" data-choice="couch">Couch</button>' +
+    '<button class="ghost" data-choice="skip">Skip</button>' +
+    "</div>" +
+    '<p class="status"></p>';
+  const status = card.querySelector(".status");
+  const saved = localStorage.getItem("housekeeper-" + dayKey + "-" + move.id);
+  if (saved) status.textContent = "Closed: " + saved + ".";
+  card.querySelectorAll("button").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      capacity = btn.dataset.cap;
-      localStorage.setItem("housekeeper-capacity", capacity);
-      document.querySelectorAll("#capacity button").forEach(function (b) {
-        b.classList.toggle("active", b === btn);
-      });
-      render();
+      localStorage.setItem("housekeeper-" + dayKey + "-" + move.id, btn.dataset.choice);
+      logClosure(move, btn.dataset.choice);
+      status.textContent = "Closed: " + btn.dataset.choice + ".";
     });
   });
+  return card;
+}
 
-  render();
-</script>    
+function dutyCard(duty, keyPrefix) {
+  const owner = ownerOf(duty);
+  const key = "housekeeper-" + keyPrefix + "-" + duty.id;
+  const card = document.createElement("section");
+  card.className = "card";
+  const isToday = duty.day === today.getDay();
+  const passed = duty.day !== undefined && duty.day < today.getDay();
+  card.innerHTML =
+    '<span class="tag tag-' + owner + '">' + ownerLabel(owner) + "</span>" +
+    "<h2>" + duty.title + "</h2>" +
+    '<p class="done-def">Done: ' + duty.done + "</p>" +
+    (duty.couch ? "<p>Couch version: " + duty.couch + "</p>" : "") +
+    '<div class="row"><button data-act="done">Done</button>' +
+    (duty.id === "bedroom-closet" ? '<button class="ghost" data-act="flip">Switch owner</button>' : "") +
+    "</div>" +
+    '<p class="status"></p>';
+  const status = card.querySelector(".status");
+  function paint() {
+    if (localStorage.getItem(key)) { status.className = "status"; status.textContent = "Closed: done."; }
+    else if (passed) { status.className = "status waiting"; status.textContent = "Waiting. Owner does it next, before leisure."; }
+    else if (isToday) { status.className = "status waiting"; status.textContent = "Today."; }
+    else { status.className = "status"; status.textContent = ""; }
+  }
+  paint();
+  card.querySelector('[data-act="done"]').addEventListener("click", function () {
+    if (localStorage.getItem(key)) localStorage.removeItem(key);
+    else { localStorage.setItem(key, "done"); logClosure(duty, "done"); }
+    paint();
+  });
+  const flip = card.querySelector('[data-act="flip"]');
+  if (flip) flip.addEventListener("click", function () {
+    localStorage.setItem("housekeeper-sat-" + weekKey, owner === "aaron" ? "cortney" : "aaron");
+    render();
+  });
+  return card;
+}
+
+function renderToday() {
+  flow.innerHTML = "";
+  anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
+  const todays = duties.filter(function (d) { return d.day === today.getDay(); });
+  todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
+  const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
+  daily.forEach(function (d) {
+    const copy = Object.assign({}, d);
+    if (copy.id === "dinner" && lowDay) { copy.owner = "aaron"; copy.title = "Dinner: Aaron (low day named)"; }
+    flow.appendChild(dutyCard(copy, dayKey));
+  });
+  const lowCard = document.createElement("section");
+  lowCard.className = "card";
+  lowCard.innerHTML =
+    '<span class="tag tag-self">self</span><h2>Low day?</h2>' +
+    "<p>Name it by 6pm and dinner becomes Aaron's. No guilt either way.</p>" +
+    '<div class="row"><button data-act="low">' + (lowDay ? "Low day named" : "Name low day") + "</button></div>";
+  lowCard.querySelector('[data-act="low"]').addEventListener("click", function () {
+    if (localStorage.getItem("housekeeper-lowday-" + dayKey)) localStorage.removeItem("housekeeper-lowday-" + dayKey);
+    else localStorage.setItem("housekeeper-lowday-" + dayKey, "1");
+    render();
+  });
+  flow.appendChild(lowCard);
+}
+
+function renderRoutines() {
+  flow.innerHTML = "";
+  const seg = document.createElement("div");
+  seg.className = "segmented";
+  ["all", "cortney", "aaron", "both"].forEach(function (p) {
+    const b = document.createElement("button");
+    b.textContent = p === "all" ? "All" : ownerLabel(p);
+    if (person === p) b.className = "active";
+    b.addEventListener("click", function () { person = p; render(); });
+    seg.appendChild(b);
+  });
+  flow.appendChild(seg);
+
+  const repHead = document.createElement("h2");
+  repHead.className = "dayhead";
+  repHead.textContent = "Repair deadlines";
+  flow.appendChild(repHead);
+  repairs.forEach(function (r) {
+    const card = document.createElement("section");
+    card.className = "card";
+    const key = "housekeeper-" + r.id;
+    card.innerHTML =
+      '<span class="tag tag-aaron">Aaron</span>' +
+      "<h2>" + r.title + "</h2>" +
+      "<p>By Sunday, " + r.date + ".</p>" +
+      '<p class="done-def">Done: ' + r.done + " Half-done counts as not done.</p>" +
+      '<div class="row"><button>Done</button></div><p class="status"></p>';
+    const status = card.querySelector(".status");
+    function paint() { status.textContent = localStorage.getItem(key) ? "Closed: done." : ""; }
+    paint();
+    card.querySelector("button").addEventListener("click", function () {
+      if (localStorage.getItem(key)) localStorage.removeItem(key);
+      else localStorage.setItem(key, "done");
+      paint();
+    });
+    flow.appendChild(card);
+  });
+
+  for (let day = 0; day < 7; day++) {
+    const list = duties.filter(function (d) {
+      return d.day === day && (person === "all" || ownerOf(d) === person);
+    });
+    if (!list.length) continue;
+    const head = document.createElement("h2");
+    head.className = "dayhead" + (day === today.getDay() ? " today" : "");
+    head.textContent = dayNames[day] + (day === today.getDay() ? " · today" : "");
+    flow.appendChild(head);
+    list.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
+  }
+
+  const rules = document.createElement("section");
+  rules.className = "card";
+  rules.innerHTML =
+    '<span class="tag tag-both">rules</span><h2>Standing rules</h2>' +
+    "<p>Owner means owner. Nobody covers silently.</p>" +
+    "<p>Missed waits. Owner does it next day, before leisure. Health and safety only exception.</p>" +
+    "<p>Done is observable. Half-done counts as not done.</p>" +
+    "<p>Maven's mess is adult work. She helps; adults maintain.</p>" +
+    "<p>Cortney's daytime labor counts. Named work, not background.</p>" +
+    "<p>DoorDash doesn't erase duties. Dash night moves the duty to next evening.</p>" +
+    "<p>Groceries are Aaron's. Bills, admin, car, yard are Aaron's, with advance notice if a house service risks interruption.</p>";
+  flow.appendChild(rules);
+}
+
+function renderSoon(name) {
+  flow.innerHTML = "";
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = '<span class="tag tag-house">house</span><h2>' + name + "</h2>" +
+    "<p>Not built yet. Today and Routines carry the house for now. This view comes after they hold.</p>";
+  flow.appendChild(card);
+}
+
+function render() {
+  document.getElementById("viewTitle").textContent =
+    view === "today" ? "Today" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
+  if (view === "today") renderToday();
+  else if (view === "routines") renderRoutines();
+  else renderSoon(view === "rooms" ? "Rooms" : "Gate");
+}
+
+document.querySelectorAll("#capacity button").forEach(function (btn) {
+  btn.classList.toggle("active", btn.dataset.cap === capacity);
+  btn.addEventListener("click", function () {
+    capacity = btn.dataset.cap;
+    localStorage.setItem("housekeeper-capacity", capacity);
+    document.querySelectorAll("#capacity button").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    render();
+  });
+});
+
+document.querySelectorAll(".dock button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    view = btn.dataset.view;
+    document.querySelectorAll(".dock button").forEach(function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    render();
+  });
+});
+
+render();
+</script>
 </body>
 </html>
