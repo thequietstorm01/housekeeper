@@ -198,6 +198,7 @@ body, button, input, select, textarea { font-family: Comfortaa, -apple-system, s
 /* v45: editable everything, adaptive real-time */
 /* v46: desktop fit, nav hugs card, pearl less pink */
 /* v47: dock matches column, rows align, title readable */
+/* v48: pearl tap wakes Prism, fuller house inside */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .orb{width:112px;height:112px;margin:0}
@@ -239,23 +240,248 @@ body[data-theme="ice"]{background:radial-gradient(700px 500px at 20% 10%,rgba(19
     border-radius: 26px 26px 0 0; border-left: 1px solid rgba(255,255,255,.85); border-right: 1px solid rgba(255,255,255,.85); }
   .slide .card { min-height: 300px; }
 }
+
+/* ===== v48: pearl is the button, fuller rooms ===== */
+.pearl-btn { background: none; border: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pearl-btn:active .orb { transform: scale(.96); }
+.pearl-btn .orb { transition: transform .18s ease; }
+.glance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.glance-cell { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); border-radius: 18px; padding: 14px 10px; }
+.glance-cell strong { display: block; font-size: 22px; color: #3c4f7d; }
+.glance-cell span { font-size: 12px; color: #7c8fb8; }
+
+/* ===== v49: the pearl breathes, speaks, listens ===== */
+.orb { --amp: 0; animation: pearlBreathe 4.6s ease-in-out infinite; }
+.orb::before { content: ""; position: absolute; inset: 6%; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, rgba(143,184,236,.35), transparent 30%, rgba(232,168,200,.22), transparent 55%, rgba(185,167,230,.35), transparent 80%);
+  filter: blur(6px); animation: pearlDrift 14s linear infinite; }
+@keyframes pearlBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes pearlDrift { to { transform: rotate(360deg); } }
+.orb.speaking { animation: none; transform: scale(calc(1 + var(--amp) * .16));
+  filter: brightness(calc(1 + var(--amp) * .22)) saturate(calc(1 + var(--amp) * .35));
+  transition: transform .09s ease-out, filter .09s ease-out; }
+.orb.speaking::before { animation-duration: 3.2s; }
+.orb.listening { animation: pearlListen 1.8s ease-in-out infinite; }
+@keyframes pearlListen { 0%,100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.07); filter: brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) { .orb, .orb::before { animation: none; } }
+
+/* ===== v51: sleek, fluid, sophisticated ===== */
+body { letter-spacing: .01em; }
+.card { border: none; border-radius: 34px; box-shadow: 0 24px 60px rgba(122,155,216,.14), inset 0 1px 0 rgba(255,255,255,.9); padding: 34px 28px; }
+.tag { background: transparent !important; border: none !important; box-shadow: none !important; color: #9db0d4 !important; padding: 0; letter-spacing: .22em; }
+.row { gap: 26px; margin-top: 22px; }
+.row button, button { background: transparent !important; border: none !important; box-shadow: none !important;
+  color: #5b7fc4 !important; font-weight: 700; padding: 8px 4px; border-radius: 0; position: relative;
+  transition: color .25s ease, transform .25s ease; }
+.row button:hover, button:hover { color: #3c4f7d !important; transform: translateY(-1px); }
+.row button:active, button:active { transform: scale(.97); }
+.row button:not(.ghost)::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 2px; height: 2px;
+  border-radius: 2px; background: linear-gradient(90deg,#9db8e8,#c9b8ec); opacity: .85; }
+.row button.ghost { color: #93a7cc !important; font-weight: 600; }
+input[type="text"], select { background: transparent !important; border: none !important; border-bottom: 1px solid rgba(157,184,232,.45) !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 12px 4px; }
+input[type="text"]:focus, select:focus { outline: none; border-bottom-color: #7a9bd8 !important; }
+.segmented { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+.segmented button { color: #93a7cc !important; }
+.segmented button.active { background: transparent !important; color: #3c4f7d !important; box-shadow: none !important; }
+.segmented button.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg,#9db8e8,#c9b8ec); }
+.quiet-pill { background: transparent !important; border: none !important; box-shadow: none !important; color: #7c8fb8 !important; padding: 6px 8px; }
+.deck-nav button { color: #93a7cc !important; }
+.dock { background: rgba(255,255,255,.55) !important; border: none !important; box-shadow: 0 -12px 40px rgba(122,155,216,.12) !important; backdrop-filter: blur(22px); }
+.dock button.active { background: transparent !important; box-shadow: none !important; color: #3c4f7d !important; }
+.glance-cell { background: transparent; border: none; border-top: 1px solid rgba(157,184,232,.3); border-radius: 0; }
+.grocery-item { border-bottom: 1px solid rgba(157,184,232,.22); }
+.cal-day { background: transparent !important; }
+.cal-day.selected { background: rgba(157,184,232,.28) !important; border-radius: 50%; }
+.pearl-btn { padding: 0 !important; }
+.pearl-btn::after { display: none; }
+
+/* ===== v52: silence the chrome everywhere ===== */
+.tag { display: none !important; }
+.kicker { display: none !important; }
+.deck-count { display: none !important; }
+.deck-nav { justify-content: space-between; padding: 0 6px; }
+.deck-nav button { font-size: 26px !important; font-weight: 300 !important; color: #b3c2e0 !important; padding: 4px 14px !important; }
+.deck-nav button::after { display: none !important; }
+.deck-dots span { width: 5px; height: 5px; background: rgba(157,184,232,.35); }
+.deck-dots span.on { background: #7a9bd8; transform: scale(1.3); }
+h1 { font-weight: 500; letter-spacing: -.01em; }
+.sub { color: #9db0d4; font-size: 14px; }
+.card h2 { font-weight: 600; letter-spacing: -.01em; }
+.card p { color: #7c8fb8; line-height: 1.65; }
+.dayhead { font-weight: 600; color: #93a7cc; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+.dock button { font-size: 11px; letter-spacing: .08em; }
+.status { color: #9db0d4; font-size: 14px; }
+#installBar { background: transparent !important; border: none !important; box-shadow: none !important; color: #7c8fb8 !important; }
+
+/* ===== v53: liquid glass you tune ===== */
+:root { --glass-alpha: .42; --glass-blur: 22px; --glass-edge: .75; }
+.card, .dock, .segmented, .quiet-pill {
+  background: linear-gradient(135deg, rgba(255,255,255,calc(var(--glass-alpha) + .18)), rgba(255,255,255,var(--glass-alpha)) 45%, rgba(230,238,252,calc(var(--glass-alpha) * .7))) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+  border: 1px solid rgba(255,255,255,var(--glass-edge)) !important;
+  box-shadow: 0 24px 60px rgba(122,155,216,.16), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(157,184,232,.25) !important;
+}
+.card { position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.5), transparent 38%, transparent 72%, rgba(255,255,255,.28)); }
+.quiet-pill, .segmented { border-radius: 999px; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; margin-top: 4px; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg,#c9d9f4,#c9b8ec); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, rgba(230,238,252,.65) 60%, rgba(190,208,240,.8));
+  border: 1px solid rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(122,155,216,.35), inset 0 1px 0 #fff; }
+.glass-label { display: flex; justify-content: space-between; color: #7c8fb8; font-size: 13px; margin-top: 16px; }
+
+/* ===== v55: quiet glass ===== */
+.card { box-shadow: 0 18px 44px rgba(100,125,180,.14), inset 0 1px 0 rgba(255,255,255,.95) !important; }
+.card::before { background: linear-gradient(118deg, rgba(255,255,255,.55), transparent 42%); }
+h1 { color: #3c4f7d; font-weight: 500; }
+.card h2 { color: #33466e; }
+.card p { color: #6d81a8; }
+.glance-cell strong { color: #33466e; font-size: 28px; font-weight: 600; }
+.glance-cell span { color: #93a7cc; letter-spacing: .05em; }
+
+/* ===== v56: Prism is home ===== */
+.pearl-home { text-align: center; padding: 26px 10px 8px; }
+.pearl-home .orb { width: 168px; height: 168px; margin: 6px auto 26px; }
+.pearl-home .home-date { color: #93a7cc; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; }
+.pearl-home .home-next { font-size: 30px; font-weight: 600; color: #33466e; margin: 14px 0 4px; }
+.pearl-home .home-size { color: #6d81a8; font-size: 16px; max-width: 320px; margin: 0 auto; line-height: 1.6; }
+.pearl-home .home-quiet { color: #93a7cc; font-size: 14px; margin-top: 26px; line-height: 1.9; }
+.anchor-list { text-align: center; padding: 18px 10px 30px; }
+.anchor-list button { display: block; margin: 0 auto; padding: 10px 16px; font-size: 17px; color: #5f76a8 !important; font-weight: 500; }
+.anchor-list button.closed { color: #b3c2e0 !important; text-decoration: line-through; text-decoration-thickness: 1px; }
+.anchor-list button.next-up { color: #33466e !important; font-weight: 700; }
+
+/* ===== v57: breathing room ===== */
+body[data-view="today"] h1, body[data-view="today"] .sub { display: none; }
+.pearl-home { padding-top: 34px; }
+.pearl-home .orb { width: 150px; height: 150px; margin-bottom: 34px; }
+.pearl-home .home-next { font-size: 34px; margin-top: 0; }
+.pearl-home .row { margin-top: 30px; gap: 38px; }
+.pearl-home .home-quiet { margin-top: 38px; font-size: 13px; }
+.anchor-list { padding-top: 34px; }
+.anchor-list button { padding: 13px 16px; }
+.home-links { margin-top: 30px; }
+.home-links button { color: #93a7cc !important; font-size: 14px; margin: 0 14px; }
+.quiet-row { justify-content: center; margin-bottom: 6px; }
+.section-tabs { margin-top: 10px; }
+
+/* ===== v58: names in the open ===== */
+.name-row { display: inline-flex; gap: 18px; margin-right: 22px; }
+.name-row button { color: #b3c2e0 !important; font-size: 15px; font-weight: 600; padding: 6px 2px; position: relative; }
+.name-row button.active { color: #33466e !important; }
+.name-row button.active::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg,#9db8e8,#c9b8ec); }
+
+/* ===== v62: expensive is quiet ===== */
+body { background: linear-gradient(175deg,#eef2fb 0%,#e9edf8 55%,#e6eef4 100%) !important; }
+header, main { max-width: 560px; margin-left: auto; margin-right: auto; }
+header { padding: 28px 24px 0; }
+main { padding: 0 24px 130px; }
+.quiet-row { justify-content: space-between; align-items: center; margin: 0 0 18px; }
+.name-row { margin-right: 0; gap: 20px; }
+.name-row button { font-size: 14px; letter-spacing: .04em; }
+#capCycle { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #93a7cc !important; background: transparent !important; box-shadow: none !important; }
+.section-tabs { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; justify-content: center; gap: 30px; margin: 0 0 8px; }
+.section-tabs button { font-size: 14px; letter-spacing: .06em; color: #a8badd !important; padding: 8px 2px; }
+.section-tabs button.active { color: #33466e !important; }
+.pearl-home { padding-top: 40px; }
+.pearl-home .home-date { font-size: 12px; letter-spacing: .32em; color: #a8badd; }
+.pearl-home .orb { width: 132px; height: 132px; margin: 36px auto 40px;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f4f6fc 38%, #dde6f6 68%, #c3d2ee 100%) !important; }
+.pearl-home .home-next { font-size: 40px; font-weight: 600; letter-spacing: -.01em; color: #26355c; }
+.pearl-home .home-size { font-size: 16px; color: #7186b0; margin-top: 10px; }
+.pearl-home .row { margin-top: 36px; gap: 44px; }
+.pearl-home .row button { font-size: 16px; }
+.pearl-home .home-quiet { margin-top: 44px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #a8badd; }
+.home-links { margin-top: 18px; }
+.home-links button { font-size: 13px; letter-spacing: .06em; color: #a8badd !important; }
+.anchor-list { padding-top: 48px; }
+.anchor-list button { font-size: 16px; padding: 12px 16px; color: #7186b0 !important; }
+.dock { background: rgba(244,247,253,.82) !important; backdrop-filter: blur(28px) saturate(1.4); }
+.dock button { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ===== v64: center is the axis ===== */
+body, header, main, .card, .dayhead, h1, .sub { text-align: center !important; }
+.quiet-row { justify-content: center !important; gap: 28px; }
+.section-tabs { justify-content: center !important; }
+.card { align-items: center !important; }
+.card p, .card h2 { margin-left: auto; margin-right: auto; }
+.row { justify-content: center !important; }
+input, select, textarea { text-align: center !important; }
+.sched-row, .grocery-row { justify-items: center; text-align: center !important; }
+.glance-grid { justify-items: center; }
+.anchor-list, .pearl-home { text-align: center; }
+
+/* ===== v65: silence, then words ===== */
+.pearl-home { min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 0; }
+.pearl-home .orb { width: 168px; height: 168px; margin: 0 auto; }
+.home-words { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s ease; pointer-events: none; }
+.home-words.shown { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.anchor-list { display: none; }
+
+/* ===== v66: presence fills space ===== */
+.pearl-home { min-height: calc(100dvh - 300px); }
+.pearl-home .orb { width: 228px; height: 228px;
+  box-shadow: 0 50px 110px rgba(122,155,216,.38), 0 0 140px rgba(185,167,230,.45), inset 0 -26px 50px rgba(157,184,232,.35), inset 0 18px 34px rgba(255,255,255,.95) !important; }
+.home-words { position: absolute; left: 0; right: 0; bottom: 118px; }
+.pearl-home { position: relative; }
+
+/* ===== v67: true liquid glass material ===== */
+.card, .dock, .quiet-pill, .segmented {
+  background: linear-gradient(160deg, rgba(255,255,255,.38), rgba(255,255,255,.14) 55%, rgba(255,255,255,.24)) !important;
+  backdrop-filter: blur(28px) saturate(1.9) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.06) !important;
+  border: 1px solid rgba(255,255,255,.72) !important;
+  box-shadow: 0 24px 60px rgba(90,115,180,.22),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -12px 24px rgba(157,184,232,.20),
+    inset 1px 0 0 rgba(255,255,255,.45),
+    inset -1px 0 0 rgba(255,255,255,.30) !important;
+}
+.dock { border-radius: 999px !important; margin: 0 14px 14px; }
+.card { border-radius: 34px !important; }
+.card::before { background: linear-gradient(115deg, rgba(255,255,255,.75), transparent 38%, transparent 72%, rgba(255,255,255,.38)) !important; }
+
+/* ===== v68: bend the edges ===== */
+@supports (backdrop-filter: url("#liquid-glass")) {
+  .card, .dock {
+    backdrop-filter: blur(6px) saturate(1.9) brightness(1.06) url("#liquid-glass") !important;
+    -webkit-backdrop-filter: blur(6px) saturate(1.9) brightness(1.06) !important;
+  }
+}
+
+/* ===== v69: clear of the pearl ===== */
+.pearl-home { justify-content: flex-start; padding-top: 56px; }
+.home-words { position: static; margin-top: 48px; }
+.pearl-home .orb { width: 208px; height: 208px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="liquid-glass" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise"/>
+<feGaussianBlur in="noise" stdDeviation="6" result="soft"/>
+<feDisplacementMap in="SourceGraphic" in2="soft" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+</filter></defs></svg>
+
 <div id="splash"><div class="orb"></div><strong>Housekeeper</strong><span>Prism is waking up…</span></div>
 <header>
   <p class="kicker">Housekeeper</p>
   <h1 id="viewTitle">Today</h1>
   <p class="sub" id="dateline"></p>
   <div class="quiet-row">
-    <button class="quiet-pill" id="personCycle">Cortney<span>▾</span></button>
+    <span class="name-row" id="nameRow"><button data-who="cortney">Cortney</button><button data-who="aaron">Aaron</button><button data-who="maven">Maven</button></span>
     <button class="quiet-pill" id="capCycle">Slow<span>▾</span></button>
   </div>
 </header>
 <main id="flow"></main>
 <nav class="dock">
-  <button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M18.2 5.8l-1.1 1.1M6.9 17.1l-1.1 1.1"/></svg><span>Today</span></button>
-  <button data-view="prism"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c.5 0 1 .3 1.3.8l4.6 6.4c.4.6.4 1.4 0 2l-4.6 6.4c-.6.9-2 .9-2.6 0L6.1 12.6c-.4-.6-.4-1.4 0-2l4.6-6.4c.3-.5.8-.8 1.3-.8z"/><path d="M6.4 12h11.2M12 4.2v15.6" fill="none"/></svg><span>Prism</span></button>
+  <button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c.5 0 1 .3 1.3.8l4.6 6.4c.4.6.4 1.4 0 2l-4.6 6.4c-.6.9-2 .9-2.6 0L6.1 12.6c-.4-.6-.4-1.4 0-2l4.6-6.4c.3-.5.8-.8 1.3-.8z"/><path d="M6.4 12h11.2M12 4.2v15.6" fill="none"/></svg><span>Today</span></button>
   <button data-view="routines"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.2" cy="6.5" r="1.15"/><circle cx="5.2" cy="12" r="1.15"/><circle cx="5.2" cy="17.5" r="1.15"/><path d="M9.4 6.5h9.2M9.4 12h9.2M9.4 17.5h6.4" fill="none"/></svg><span>Routines</span></button>
   <button data-view="rooms"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 11.2c0-.5.2-1 .6-1.3l5.5-4.9c.7-.7 1.9-.7 2.6 0l5.5 4.9c.4.3.6.8.6 1.3v7.3c0 1-.8 1.9-1.9 1.9h-2.7c-.6 0-1-.5-1-1v-3.6c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v3.6c0 .5-.4 1-1 1H6.5c-1 0-1.9-.9-1.9-1.9z"/></svg><span>Rooms</span></button>
   <button data-view="gate"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20.4V5.2c0-.9.7-1.6 1.6-1.6h8.2c1.2 0 1.9 1.3 1.3 2.4l-1.7 3 1.7 3c.6 1.1-.1 2.4-1.3 2.4H7.6" fill="rgba(255,255,255,.28)"/><path d="M3.8 20.4h4.4" fill="none"/></svg><span>Gate</span></button>
@@ -826,8 +1052,17 @@ function speakText(text) {
     }
     u.rate = parseFloat(localStorage.getItem("housekeeper-voice-rate") || "1");
     u.pitch = parseFloat(localStorage.getItem("housekeeper-voice-pitch") || "1");
-    u.onstart = function () { setOrb("speaking"); };
-    u.onend = function () { setOrb(convoOn ? "listening" : ""); };
+    let ampTimer = null;
+    function driveAmp() {
+      const amp = Math.pow(Math.random(), 1.6);
+      document.querySelectorAll(".orb").forEach(function (o) { o.style.setProperty("--amp", amp.toFixed(3)); });
+    }
+    u.onstart = function () { setOrb("speaking"); driveAmp(); ampTimer = setInterval(driveAmp, 95); };
+    u.onboundary = function () { driveAmp(); };
+    u.onend = function () { if (ampTimer) clearInterval(ampTimer);
+      document.querySelectorAll(".orb").forEach(function (o) { o.style.setProperty("--amp", "0"); });
+      setOrb(convoOn ? "listening" : ""); };
+    u.onerror = u.onend;
     speechSynthesis.speak(u);
   }
   return text;
@@ -956,7 +1191,11 @@ function renderAaronToday() {
   flow.innerHTML = "";
   const head = document.createElement("section");
   head.className = "card";
-  head.innerHTML = '<span class="tag tag-aaron">aaron</span><h2>Your duties today</h2><p>Owner means owner. Done is observable. Missed waits, before leisure.</p>';
+  const aaronCount = duties.filter(function(d){ return d.day === today.getDay() && (ownerOf(d) === "aaron" || ownerOf(d) === "both"); }).length +
+    daily.filter(function(d){ return d.owner === "aaron" || d.owner === "both"; }).length;
+  head.innerHTML = '<span class="tag tag-aaron">aaron</span><h2>Your duties today</h2><p>Owner means owner. Done is observable. Missed waits, before leisure.</p>' +
+    '<div class="glance-grid"><div class="glance-cell"><strong>' + aaronCount + '</strong><span>duties today</span></div>' +
+    '<div class="glance-cell"><strong>' + repairs.length + '</strong><span>repair deadlines</span></div></div>';
   flow.appendChild(head);
   const todays = duties.filter(function (d) { return d.day === today.getDay() && (ownerOf(d) === "aaron" || ownerOf(d) === "both"); });
   todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
@@ -989,16 +1228,63 @@ function renderToday() {
   flow.appendChild(tabs);
   if (todaySection === "calendar") { renderCalendar(); return; }
   if (todaySection === "self") {
-  anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
-  flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
-  const own = JSON.parse(localStorage.getItem("housekeeper-own-moves") || "[]");
-  own.forEach(function (title, i) {
-    flow.appendChild(anchorCard({ id: "own-" + i, tag: "house", title: title,
-      sizes: { couch: "Smallest first step counts.", slow: "One clear step, then decide.", standard: "Whole thing, unhurried." } }));
+  const rd = housekeeperRead();
+  const pct = Math.round((rd.closed / rd.checks.length) * 100);
+  const home = document.createElement("section"); home.className = "pearl-home";
+  home.innerHTML =
+    '<button class="pearl-btn" data-act="wake" aria-label="Wake Prism"><div class="orb"></div></button><div class="home-words">' +
+    '<p class="home-date">' + today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}) + '</p>' +
+    (rd.open.length
+      ? '<p class="home-next">' + rd.open[0].title + '</p><p class="home-size">' + rd.open[0].sizes[capacity] + '</p>' +
+        '<div class="row"><button data-choice="done">Done</button><button class="ghost" data-choice="couch">Couch</button><button class="ghost" data-choice="skip">Skip</button></div>'
+      : '<p class="home-next">All closed</p><p class="home-size">Relief is allowed. Prism holds the rest.</p>') +
+    '<p class="home-quiet">' + pct + '% closed · ' + capacity + ' day' +
+    (rd.nextRepair ? ' · repair ' + rd.nextRepair.date.slice(5) : '') + '</p>' +
+    '<div class="home-links"><button data-act="convo">Conversation</button><button data-act="tune">Tune Prism</button></div><p class="status"></p></div>';
+  home.querySelector('[data-act="wake"]').addEventListener("click", function(){
+    if ("speechSynthesis" in window && speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    localStorage.setItem("housekeeper-prism","on");
+    const line = rd.open.length ? "I'm here, Storm. Next: " + rd.open[0].title + ". " + rd.open[0].sizes[capacity]
+      : "I'm here, Storm. All anchors closed. Relief is allowed.";
+    home.querySelector(".home-words").classList.add("shown"); home.querySelector(".status").textContent = ""; speakText(line); clearTimeout(window.__wordsTimer); window.__wordsTimer = setTimeout(function(){ home.querySelector(".home-words").classList.remove("shown"); }, 14000);
+    if (navigator.vibrate) navigator.vibrate(18);
   });
+  home.querySelectorAll("[data-choice]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (!rd.open.length) return;
+      localStorage.setItem("housekeeper-" + dayKey + "-" + rd.open[0].id, b.dataset.choice);
+      logClosure(rd.open[0], b.dataset.choice); render();
+    });
+  });
+  home.querySelector('[data-act="convo"]').addEventListener("click", function(){ view = "prism"; deckIndex = 1; render(); });
+  home.querySelector('[data-act="tune"]').addEventListener("click", function(){ view = "prism"; deckIndex = 3; render(); });
+  flow.appendChild(home);
+  const list = document.createElement("section"); list.className = "anchor-list";
+  rd.checks.filter(function(m){ return !(rd.open.length && rd.open[0].id === m.id); }).forEach(function(m){
+    const saved = localStorage.getItem("housekeeper-" + dayKey + "-" + m.id);
+    const b = document.createElement("button");
+    b.textContent = m.title + (saved ? " · " + saved : "");
+    b.className = saved ? "closed" : (rd.open.length && rd.open[0].id === m.id ? "next-up" : "");
+    b.addEventListener("click", function(){
+      if (saved) localStorage.removeItem("housekeeper-" + dayKey + "-" + m.id);
+      else { localStorage.setItem("housekeeper-" + dayKey + "-" + m.id, "done"); logClosure(m, "done"); }
+      render();
+    });
+    list.appendChild(b);
+  });
+  flow.appendChild(list);
   }
   const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
   if (todaySection === "house") {
+  const homeCard = document.createElement("section"); homeCard.className = "card";
+  homeCard.innerHTML = '<span class="tag tag-house">home</span><h2>The house right now</h2>' +
+    '<div class="grocery-item"><span><strong>Roku</strong></span><span>First free integration when the hub lands</span></div>' +
+    '<div class="grocery-item"><span><strong>Thermostat</strong></span><span>Honeywell heat pump · wiring check later</span></div>' +
+    '<div class="grocery-item"><span><strong>Internet</strong></span><span>Spectrum modem + router · port check pending</span></div>' +
+    '<div class="grocery-item"><span><strong>Tablets</strong></span><span>2 questionable · wall-display triage pending</span></div>' +
+    '<div class="grocery-item"><span><strong>Speaker</strong></span><span>Bytech karaoke · AUX can carry Prism</span></div>' +
+    '<p>Phase 0: inventory. The hub gives Prism senses and hands next.</p>';
+  flow.appendChild(homeCard);
   const todays = duties.filter(function (d) { return d.day === today.getDay(); });
   todays.forEach(function (d) { flow.appendChild(dutyCard(d, weekKey)); });
   daily.forEach(function (d) {
@@ -1059,6 +1345,14 @@ function renderToday() {
   });
   flow.appendChild(addCard);
 
+  const capture=document.createElement("section");capture.className="card";
+  const notes=JSON.parse(localStorage.getItem("housekeeper-notes")||"[]");
+  capture.innerHTML='<span class="tag tag-self">capture</span><h2>Out of your head</h2><p>Drop it here. Prism holds it so your mind can set it down.</p>'+
+    notes.map(function(n,i){return '<div class="grocery-item"><span>'+n+'</span><button class="ghost" data-note="'+i+'">Done</button></div>';}).join("")+
+    '<input type="text" placeholder="Note, idea, thing to remember..."><div class="row"><button data-act="addNote">Hold it</button></div>';
+  capture.querySelector('[data-act="addNote"]').addEventListener("click",function(){const v=capture.querySelector("input").value.trim();if(!v)return;const l=JSON.parse(localStorage.getItem("housekeeper-notes")||"[]");l.push(v);localStorage.setItem("housekeeper-notes",JSON.stringify(l));render();});
+  capture.querySelectorAll("[data-note]").forEach(function(b){b.addEventListener("click",function(){const l=JSON.parse(localStorage.getItem("housekeeper-notes")||"[]");l.splice(Number(b.dataset.note),1);localStorage.setItem("housekeeper-notes",JSON.stringify(l));render();});});
+  flow.appendChild(capture);
   const grocery=document.createElement("section");grocery.className="card";
   grocery.innerHTML='<span class="tag tag-house">premium</span><h2>Grocery list</h2><p>Aaron runs groceries. The list holds it so nobody has to remember.</p><div class="grocery-list"></div><input type="text" placeholder="Add grocery item..."><div class="row"><button data-act="addGrocery">Add item</button><button class="ghost" data-act="clearGrocery">Clear done</button></div>';
   function paintGrocery(){const items=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");grocery.querySelector(".grocery-list").innerHTML=items.map(function(item,i){return '<div class="grocery-item '+(item.done?'done':'')+'"><span>'+item.text+'</span><button class="ghost" data-grocery="'+i+'">'+(item.done?'Undo':'Done')+'</button></div>';}).join("")||'<p>List is empty.</p>';grocery.querySelectorAll("[data-grocery]").forEach(function(b){b.addEventListener("click",function(){const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");list[Number(b.dataset.grocery)].done=!list[Number(b.dataset.grocery)].done;localStorage.setItem("housekeeper-grocery",JSON.stringify(list));paintGrocery();});});}
@@ -1120,7 +1414,7 @@ function renderCalendar() {
   }
   cal.innerHTML = '<span class="tag tag-house">calendar</span><h2>' +
     first.toLocaleDateString(undefined,{month:"long",year:"numeric"}) + '</h2>' +
-    '<div class="row"><button class="ghost" data-cal="prev">Back</button><button class="ghost" data-cal="today">Today</button><button data-cal="next">Next</button></div>' +
+    '<div class="row"><button class="ghost" data-cal="prev" aria-label="Previous month">‹</button><button class="ghost" data-cal="today">Today</button><button data-cal="next" aria-label="Next month">›</button></div>' +
     '<div class="cal-grid">' + cells + '</div>' +
     '<p>● repair deadline · event · anchors closed that day</p>';
   cal.querySelector('[data-cal="prev"]').addEventListener("click", function(){
@@ -1178,23 +1472,45 @@ function renderCalendar() {
 
 function renderPrism() {
   flow.innerHTML = "";
+  if (who !== "cortney") {
+    const stage = document.createElement("section"); stage.className = "card prism-stage";
+    stage.innerHTML = '<button class="pearl-btn" data-act="wake" aria-label="Wake Prism"><div class="ring-wrap"><div class="orb"></div></div></button>' +
+      (who === "maven" ? '<h2>Hi Maven</h2><p>Tap the pearl. Prism will cheer for you.</p>'
+                       : '<h2>Prism</h2><p>Tap the pearl for your duties and deadlines.</p>') + '<p class="status"></p>';
+    stage.querySelector('[data-act="wake"]').addEventListener("click", function(){
+      const line = who === "maven" ? "Hi Maven. Toys in the bin, then play. You can do it."
+        : "Aaron. " + duties.filter(function(d){ return d.day === today.getDay() && (ownerOf(d) === "aaron" || ownerOf(d) === "both"); }).map(function(d){ return d.title; }).join(", ") + ". Repairs on schedule.";
+      stage.querySelector(".status").textContent = line; speakText(line);
+    });
+    flow.appendChild(stage); return;
+  }
   const stage = document.createElement("section");
   stage.className = "card prism-stage";
   const pct = Math.round((housekeeperRead().closed / housekeeperRead().checks.length) * 100);
-  stage.innerHTML = '<div class="ring-wrap" style="--pct:' + pct + '%"><div class="orb"></div></div><p><strong>' + pct + '% of today closed</strong></p>' + '<h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
+  stage.innerHTML = '<button class="pearl-btn" data-act="wake" aria-label="Wake Prism"><div class="ring-wrap" style="--pct:' + pct + '%"><div class="orb"></div></div></button><p><strong>' + pct + '% of today closed</strong></p>' + '<h2>Prism</h2><p>Tap the pearl to wake her. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p><p class="status"></p>';
+  stage.querySelector('[data-act="wake"]').addEventListener("click", function () {
+    const st = stage.querySelector(".status");
+    if ("speechSynthesis" in window && speechSynthesis.speaking) { speechSynthesis.cancel(); st.textContent = "Quiet. Tap the pearl when you want her again."; return; }
+    localStorage.setItem("housekeeper-prism", "on");
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    const read = housekeeperRead();
+    const line = read.open.length ? "I'm here, Storm. Next: " + read.open[0].title + ". " + read.open[0].sizes[capacity] : "I'm here, Storm. All anchors closed. Relief is allowed.";
+    st.textContent = line;
+    speakText(line);
+    if (navigator.vibrate) navigator.vibrate(18);
+  });
   flow.appendChild(stage);
   const voiceCard = document.createElement("section");
   voiceCard.className = "card";
   voiceCard.innerHTML =
     '<span class="tag tag-self">voice</span><h2>Stay with me</h2>' +
-    "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
-    '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
-    '<button class="ghost" data-act="stay">Stay 10 minutes</button></div>' +
-    '<div class="orb"></div>' +
-    '<div class="row"><button data-act="convo">Conversation with Prism</button>' +
-    '<button class="ghost" data-act="listen">Talk to Housekeeper</button></div>' +
-    '<input type="text" placeholder="Or type a command: what\'s next, done, couch, low day...">' +
-    '<div class="row"><button class="ghost" data-act="send">Send command</button></div><p class="status"></p>';
+    "<p>Tap the pearl and she speaks. Talk, and she listens. No pressure, just company.</p>" +
+    '<button class="pearl-btn" data-act="speak" aria-label="Hear what is next"><div class="orb"></div></button>' +
+    '<div class="row"><button class="ghost" data-act="convo">Conversation</button>' +
+    '<button class="ghost" data-act="stay">Stay 10 minutes</button>' +
+    '<button class="ghost" data-act="listen">Talk</button></div>' +
+    '<input type="text" placeholder="Or type: what\'s next, done, couch, low day...">' +
+    '<div class="row"><button class="ghost" data-act="send">Send</button></div><p class="status"></p>';
   const vst = voiceCard.querySelector(".status");
   voiceCard.querySelector('[data-act="speak"]').addEventListener("click", function () {
     const open = anchors.concat([bodyMoves[today.getDay()]]).filter(function (m) {
@@ -1202,10 +1518,7 @@ function renderPrism() {
     })[0];
     const text = open ? "Next: " + open.title + ". " + open.sizes[capacity] : "All anchors closed. Couch counts. You are done being managed today.";
     vst.textContent = text;
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-    }
+    speakText(text);
   });
   voiceCard.querySelector('[data-act="stay"]').addEventListener("click", function () {
     if (stayTimer) { clearInterval(stayTimer); stayTimer = null; vst.textContent = "Stopped. No debt."; return; }
@@ -1359,26 +1672,31 @@ function renderPrism() {
   calm.querySelector('[data-act="focus"]').addEventListener("click",function(){let left=1500;const st=calm.querySelector(".status");st.textContent="Focus held. 25:00 left.";const t=setInterval(function(){left--;if(left<=0){clearInterval(t);st.textContent=speakText("Focus complete. Gate check, then pleasure clean.");return;}st.textContent="Focus held. "+Math.floor(left/60)+":"+(left%60<10?"0":"")+(left%60)+" left.";},1000);});
   flow.appendChild(calm);
   const settings=document.createElement("section");settings.className="card";
-  settings.innerHTML='<span class="tag tag-self">premium</span><h2>Themes + feel</h2><p>One tap changes the whole house. Sound and haptics stay yours to veto.</p><div class="row"><button class="ghost" data-theme="pearl">Pearl</button><button class="ghost" data-theme="rain">Rain</button><button class="ghost" data-theme="dusk">Dusk</button><button class="ghost" data-theme="ice">Ice</button></div><div class="row"><button class="ghost" data-act="sound">Sound on/off</button><button class="ghost" data-act="haptics">Haptics on/off</button></div><p class="status"></p>';
+  settings.innerHTML='<span class="tag tag-self">premium</span><h2>Themes + feel</h2><p>Liquid glass, tuned by your hand. Slide and watch the house change.</p>' +
+    '<div class="glass-label"><span>Glass clarity</span><span data-glass-val="alpha"></span></div><input type="range" min="8" max="78" data-glass="alpha">' +
+    '<div class="glass-label"><span>Frost blur</span><span data-glass-val="blur"></span></div><input type="range" min="0" max="40" data-glass="blur">' +
+    '<div class="glass-label"><span>Edge light</span><span data-glass-val="edge"></span></div><input type="range" min="10" max="100" data-glass="edge">' + '<div class="row"><button class="ghost" data-theme="pearl">Pearl</button><button class="ghost" data-theme="rain">Rain</button><button class="ghost" data-theme="dusk">Dusk</button><button class="ghost" data-theme="ice">Ice</button></div><div class="row"><button class="ghost" data-act="sound">Sound on/off</button><button class="ghost" data-act="haptics">Haptics on/off</button></div><p class="status"></p>';
   settings.querySelectorAll("[data-theme]").forEach(function(b){b.addEventListener("click",function(){localStorage.setItem("housekeeper-theme",b.dataset.theme);document.body.dataset.theme=b.dataset.theme;settings.querySelector(".status").textContent="Theme: "+b.dataset.theme+".";});});
   settings.querySelector('[data-act="sound"]').addEventListener("click",function(){const off=localStorage.getItem("housekeeper-sound")==="off";localStorage.setItem("housekeeper-sound",off?"on":"off");settings.querySelector(".status").textContent="Sound "+(off?"on":"off")+".";});
   settings.querySelector('[data-act="haptics"]').addEventListener("click",function(){const off=localStorage.getItem("housekeeper-haptics")==="off";localStorage.setItem("housekeeper-haptics",off?"on":"off");settings.querySelector(".status").textContent="Haptics "+(off?"on":"off")+".";});
+  settings.querySelectorAll("[data-glass]").forEach(function(r){
+    const key = "housekeeper-glass-" + r.dataset.glass;
+    r.value = localStorage.getItem(key) || (r.dataset.glass === "alpha" ? 42 : r.dataset.glass === "blur" ? 22 : 75);
+    const val = settings.querySelector('[data-glass-val="' + r.dataset.glass + '"]');
+    function paint(){ val.textContent = r.value + (r.dataset.glass === "blur" ? "px" : "%"); }
+    paint();
+    r.addEventListener("input", function(){
+      localStorage.setItem(key, r.value); paint(); applyGlass();
+    });
+  });
   flow.appendChild(settings);
 }
 
 function renderRoutines() {
   flow.innerHTML = "";
-  const seg = document.createElement("div");
-  seg.className = "segmented";
-  ["all", "cortney", "aaron", "both"].forEach(function (p) {
-    const b = document.createElement("button");
-    b.textContent = p === "all" ? "All" : ownerLabel(p);
-    if (person === p) b.className = "active";
-    b.addEventListener("click", function () { person = p; render(); });
-    seg.appendChild(b);
-  });
-  flow.appendChild(seg);
-
+  if (who === "maven") { renderMaven(); return; }
+  person = who; // v50: routines follow the name at the top
+  if (who === "aaron") {
   const repHead = document.createElement("h2");
   repHead.className = "dayhead";
   repHead.textContent = "Repair deadlines";
@@ -1403,6 +1721,8 @@ function renderRoutines() {
     });
     flow.appendChild(card);
   });
+
+  }
 
   for (let day = 0; day < 7; day++) {
     const list = duties.filter(function (d) {
@@ -1524,6 +1844,13 @@ function renderRoutines() {
 
 function renderRooms() {
   flow.innerHTML = "";
+  if (who === "maven") {
+    const mIntro = document.createElement("section"); mIntro.className = "card";
+    mIntro.innerHTML = '<span class="tag tag-maven">maven</span><h2>Your room, Maven</h2><p>Toys in the bin, clothes in the hamper. Grown-ups do the rest.</p>';
+    flow.appendChild(mIntro);
+    rooms.filter(function(r){ return r.id.indexOf("maven") !== -1; }).forEach(function(room){ flow.appendChild(anchorCard(room)); });
+    return;
+  }
   const intro = document.createElement("section");
   intro.className = "card";
   intro.innerHTML =
@@ -1531,11 +1858,19 @@ function renderRooms() {
     "<p>Walkable paths, usable surfaces, doors that open. That is the standard. Not a showroom.</p>" +
     "<p>Door script: ask for work order or ID, take two minutes, keep Maven with you. No apology for the house.</p>";
   flow.appendChild(intro);
-  rooms.forEach(function (room) { flow.appendChild(anchorCard(room)); });
+  const myRooms = who === "aaron" ? rooms.filter(function(r){ return r.tag === "aaron" || r.id.indexOf("bath") !== -1 || r.id.indexOf("kitchen") !== -1; }) : rooms;
+  (myRooms.length ? myRooms : rooms).forEach(function (room) { flow.appendChild(anchorCard(room)); });
 }
 
 function renderGate() {
   flow.innerHTML = "";
+  if (who !== "cortney") {
+    const g = document.createElement("section"); g.className = "card";
+    g.innerHTML = who === "maven"
+      ? '<span class="tag tag-maven">maven</span><h2>Play gate</h2><p>Toys in the bin, then play. That is the whole gate.</p>'
+      : '<span class="tag tag-aaron">aaron</span><h2>Your gate</h2><p>Duties done, repairs on schedule, then leisure. Missed waits, before leisure.</p>';
+    flow.appendChild(g); return;
+  }
   const intro = document.createElement("section");
   intro.className = "card";
   intro.innerHTML =
@@ -1598,7 +1933,7 @@ function deckify() {
   wrap.appendChild(deck);
   flow.appendChild(wrap);
   const nav = document.createElement("div"); nav.className = "deck-nav";
-  nav.innerHTML = '<button class="ghost" data-deck="prev">Back</button><div class="deck-dots"></div><span class="deck-count"></span><button data-deck="next">Next</button>';
+  nav.innerHTML = '<button class="ghost" data-deck="prev" aria-label="Previous">‹</button><div class="deck-dots"></div><span class="deck-count"></span><button data-deck="next" aria-label="Next">›</button>';
   flow.appendChild(nav);
   const dots = nav.querySelector(".deck-dots");
   cards.forEach(function () { dots.appendChild(document.createElement("span")); });
@@ -1628,6 +1963,7 @@ function deckify() {
 }
 
 function render() {
+  document.body.dataset.view = view;
   document.getElementById("viewTitle").textContent =
     view === "today" ? "Today" : view === "prism" ? "" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
   document.getElementById("viewTitle").style.display = view === "prism" ? "none" : ""; // v38: no duplicate Prism title
@@ -1636,23 +1972,28 @@ function render() {
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
   else renderGate();
-  if (view !== "routines" && !(view === "today" && todaySection === "calendar")) deckify(); // v37: Routines is a reference list, not a deck
+  if (view !== "routines" && !(view === "today" && (todaySection === "calendar" || todaySection === "self"))) deckify(); // v37: Routines is a reference list, not a deck
   savePlace();
 }
 
 const personOrder = ["cortney", "aaron", "maven"];
 const capOrder = ["couch", "slow", "standard"];
 function paintQuiet() {
-  document.getElementById("personCycle").innerHTML = ownerLabel(who) + "<span>▾</span>";
+  document.querySelectorAll("#nameRow button").forEach(function(b){ b.classList.toggle("active", b.dataset.who === who); });
   document.getElementById("capCycle").innerHTML = capacity.charAt(0).toUpperCase() + capacity.slice(1) + "<span>▾</span>";
 }
-document.getElementById("personCycle").addEventListener("click", function () {
-  who = personOrder[(personOrder.indexOf(who) + 1) % personOrder.length];
-  localStorage.setItem("housekeeper-who", who);
-  if (who === "maven") speakText("Hi Maven. Your turn.");
-  if (who === "aaron") speakText("Aaron view. Duties and deadlines only.");
-  if (who === "cortney") speakText("Back to you, Storm.");
-  paintQuiet(); deckIndex = 0; render();
+document.querySelectorAll("#nameRow button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    who = btn.dataset.who;
+    localStorage.setItem("housekeeper-who", who);
+    person = who;
+    paintQuiet(); render();
+    try {
+      if (who === "maven") speakText("Hi Maven. Your turn.");
+      if (who === "aaron") speakText("Aaron view. Duties and deadlines only.");
+      if (who === "cortney") speakText("Back to you, Storm.");
+    } catch (e) {}
+  });
 });
 document.getElementById("capCycle").addEventListener("click", function () {
   capacity = capOrder[(capOrder.indexOf(capacity) + 1) % capOrder.length];
@@ -1701,12 +2042,19 @@ document.querySelectorAll(".dock button").forEach(function (b) {
   b.classList.toggle("active", b.dataset.view === view);
 });
 window.addEventListener("scroll", function () {
-  localStorage.setItem("housekeeper-scroll", String(window.scrollY));
 }, { passive: true });
 document.body.dataset.theme = localStorage.getItem("housekeeper-theme") || "pearl";
+function applyGlass(){
+  const a = localStorage.getItem("housekeeper-glass-alpha") || 42;
+  const b = localStorage.getItem("housekeeper-glass-blur") || 22;
+  const e = localStorage.getItem("housekeeper-glass-edge") || 75;
+  document.documentElement.style.setProperty("--glass-alpha", (a/100).toFixed(2));
+  document.documentElement.style.setProperty("--glass-blur", b + "px");
+  document.documentElement.style.setProperty("--glass-edge", (e/100).toFixed(2));
+}
+applyGlass();
 setTimeout(function(){document.getElementById("splash").classList.add("gone");},900);
 render();
-window.scrollTo(0, parseInt(localStorage.getItem("housekeeper-scroll") || "0", 10));
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
 }
