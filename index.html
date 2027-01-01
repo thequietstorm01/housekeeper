@@ -524,6 +524,12 @@ body { background: radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.42)
 .pearl-home.alone { padding-top: calc(50dvh - 250px) !important; }
 body { background: radial-gradient(600px 400px at 15% 10%, rgba(168,196,236,.38), transparent 60%), radial-gradient(700px 500px at 85% 25%, rgba(185,210,245,.36), transparent 60%), radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.40), transparent 60%), linear-gradient(#f4f8ff, #e6efff) !important; }
 .orb::before { filter: blur(14px) saturate(.82) !important; }
+
+/* ===== v87: mobile color = desktop color ===== */
+@media (max-width: 640px) {
+  body { background: radial-gradient(420px 300px at 15% 8%, rgba(185,167,230,.30), transparent 60%), radial-gradient(460px 340px at 85% 22%, rgba(168,196,236,.28), transparent 60%), radial-gradient(520px 420px at 50% 92%, rgba(143,184,236,.30), transparent 60%), linear-gradient(#f2f6ff, #e4ebff) !important; background-attachment: scroll !important; }
+  .orb::before { filter: blur(14px) saturate(1.05) !important; }
+}
 </style>
 </head>
 <body>
