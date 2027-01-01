@@ -556,6 +556,17 @@ body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
 .segmented { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; padding: 6px 10px !important; gap: 0 !important; }
 .segmented button { width: 100% !important; text-align: center !important; padding: 6px 0 !important; margin: 0 !important; }
 @media (max-width: 640px) { .segmented button { font-size: 13px !important; } }
+
+/* ===== v96: settings menu ===== */
+#settingsBtn { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.9); border-radius: 999px; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: #5b7fc4; box-shadow: 0 6px 18px rgba(122,155,216,.16); }
+#settingsSheet { position: fixed; inset: 0; z-index: 40; background: rgba(240,245,255,.55); backdrop-filter: blur(18px) saturate(1.5); display: none; align-items: flex-end; justify-content: center; }
+#settingsSheet.open { display: flex; }
+.settings-panel { width: min(560px, calc(100vw - 24px)); max-height: 82dvh; overflow-y: auto; background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.95); border-radius: 34px 34px 28px 28px; padding: 26px 24px 34px; margin-bottom: 12px; box-shadow: 0 24px 60px rgba(99,125,190,.22); text-align: center; }
+.settings-panel h2 { margin: 0 0 4px; font-size: 24px; color: #33466e; }
+.settings-panel .set-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 4px; border-bottom: 1px solid rgba(150,170,220,.18); color: #42557f; font-size: 15px; }
+.settings-panel .set-toggle { background: rgba(230,238,252,.9); border: none; border-radius: 999px; padding: 7px 16px; color: #4f6fb4; font-family: Comfortaa, sans-serif; font-weight: 700; font-size: 13px; }
+.settings-panel input[type="range"] { width: 46%; accent-color: #8fb0e8; }
+.settings-close { margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -574,9 +585,23 @@ body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
   <div class="quiet-row">
     <span class="name-row" id="nameRow"><button data-who="cortney">Cortney</button><button data-who="aaron">Aaron</button><button data-who="maven">Maven</button></span>
     <button class="quiet-pill" id="capCycle">Slow<span>▾</span></button>
+    <button id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
   </div>
 </header>
 <main id="flow"></main>
+<div id="settingsSheet"><div class="settings-panel">
+<h2>Settings</h2><p style="color:#7c8fb8;margin:0 0 10px">Prism, tuned by your hand.</p>
+<div class="set-row"><span>Prism voice</span><button class="set-toggle" data-set="prism"></button></div>
+<div class="set-row"><span>Sound</span><button class="set-toggle" data-set="sound"></button></div>
+<div class="set-row"><span>Haptics</span><button class="set-toggle" data-set="haptics"></button></div>
+<div class="set-row"><span>Glass clarity</span><input type="range" min="8" max="78" data-set-glass="alpha"></div>
+<div class="set-row"><span>Frost blur</span><input type="range" min="0" max="40" data-set-glass="blur"></div>
+<div class="set-row"><span>Edge light</span><input type="range" min="10" max="100" data-set-glass="edge"></div>
+<div class="set-row"><span>Backup</span><button class="set-toggle" id="setExport">Export</button></div>
+<p style="color:#9db0d4;font-size:12px;margin:16px 0 0">Housekeeper v96 · data lives on this device</p>
+<button class="ghost settings-close" id="settingsClose">Close</button>
+</div></div>
+
 <nav class="dock">
   <button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c.5 0 1 .3 1.3.8l4.6 6.4c.4.6.4 1.4 0 2l-4.6 6.4c-.6.9-2 .9-2.6 0L6.1 12.6c-.4-.6-.4-1.4 0-2l4.6-6.4c.3-.5.8-.8 1.3-.8z"/><path d="M6.4 12h11.2M12 4.2v15.6" fill="none"/></svg><span>Today</span></button>
   <button data-view="routines"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.2" cy="6.5" r="1.15"/><circle cx="5.2" cy="12" r="1.15"/><circle cx="5.2" cy="17.5" r="1.15"/><path d="M9.4 6.5h9.2M9.4 12h9.2M9.4 17.5h6.4" fill="none"/></svg><span>Routines</span></button>
@@ -2230,6 +2255,40 @@ document.addEventListener("click", function (e) {
     if (line) speakText(line);
   }
 });
+
+(function(){
+  const sheet=document.getElementById("settingsSheet");
+  function paint(){
+    sheet.querySelectorAll("[data-set]").forEach(function(b){
+      const k="housekeeper-"+b.dataset.set;
+      const on=b.dataset.set==="prism" ? localStorage.getItem(k)==="on" : localStorage.getItem(k)!=="off";
+      b.textContent=on?"On":"Off";
+    });
+    sheet.querySelectorAll("[data-set-glass]").forEach(function(r){
+      r.value=localStorage.getItem("housekeeper-glass-"+r.dataset.setGlass)||({alpha:42,blur:22,edge:75}[r.dataset.setGlass]);
+    });
+  }
+  document.getElementById("settingsBtn").addEventListener("click",function(){paint();sheet.classList.add("open");});
+  document.getElementById("settingsClose").addEventListener("click",function(){sheet.classList.remove("open");});
+  sheet.addEventListener("click",function(e){if(e.target===sheet)sheet.classList.remove("open");});
+  sheet.querySelectorAll("[data-set]").forEach(function(b){b.addEventListener("click",function(){
+    const k="housekeeper-"+b.dataset.set;
+    const on=b.dataset.set==="prism" ? localStorage.getItem(k)==="on" : localStorage.getItem(k)!=="off";
+    localStorage.setItem(k,on?"off":"on"); paint();
+  });});
+  sheet.querySelectorAll("[data-set-glass]").forEach(function(r){r.addEventListener("input",function(){
+    localStorage.setItem("housekeeper-glass-"+r.dataset.setGlass,r.value);
+    if(r.dataset.setGlass==="alpha")document.documentElement.style.setProperty("--glass-alpha",(r.value/100).toFixed(2));
+    if(r.dataset.setGlass==="blur")document.documentElement.style.setProperty("--glass-blur",r.value+"px");
+    if(r.dataset.setGlass==="edge")document.documentElement.style.setProperty("--glass-edge",(r.value/100).toFixed(2));
+  });});
+  document.getElementById("setExport").addEventListener("click",function(){
+    const data={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.indexOf("housekeeper-")===0)data[k]=localStorage.getItem(k);}
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    const d=new Date(); a.download="housekeeper-backup-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json"; a.click();
+  });
+})();
 render();
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
