@@ -551,6 +551,11 @@ body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
 .segmented, .dock { background: rgba(255,255,255,.78) !important; }
 .orb { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fdfdff 45%, #eef3fd 78%, #dde8fa 100%) !important; }
 .orb::before { filter: blur(14px) saturate(.72) brightness(1.12) !important; }
+
+/* ===== v93: segmented grid, phone true ===== */
+.segmented { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; padding: 6px 10px !important; gap: 0 !important; }
+.segmented button { width: 100% !important; text-align: center !important; padding: 6px 0 !important; margin: 0 !important; }
+@media (max-width: 640px) { .segmented button { font-size: 13px !important; } }
 </style>
 </head>
 <body>
