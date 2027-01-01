@@ -19,7 +19,7 @@ body { margin: 0; min-height: 100vh; font-family: Comfortaa, -apple-system, syst
   linear-gradient(#f2f6ff, #e4ebff); background-attachment: fixed; }
 header, main { max-width: 430px; margin: 0 auto; }
 .kicker { display: inline-block; background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 6px 20px rgba(122,155,216,.16); border-radius: 999px; padding: 4px 14px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #7c8fb8; }
-h1 { font-family: Comfortaa, sans-serif; font-size: 56px; letter-spacing: -.01em; margin: 12px 0 4px; background: linear-gradient(100deg, #7a9bd8 20%, #ffffff 45%, #b9a7e6 60%, #7a9bd8 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
+h1 { font-family: Comfortaa, sans-serif; font-size: 56px; letter-spacing: -.01em; margin: 12px 0 4px; background: linear-gradient(100deg, #5b7fc4 20%, #9db8e8 45%, #8f7cc9 60%, #5b7fc4 80%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4.5s linear infinite; }
 @keyframes shimmer { to { background-position: 200% 0; } }
 .sub { color: #7c8fb8; margin-top: 0; font-size: 17px; }
 .card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42)); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; box-shadow: 0 10px 34px rgba(122,155,216,.16), inset 0 1px 0 rgba(255,255,255,.9); padding: 20px; margin: 16px 0; }
@@ -51,7 +51,7 @@ input[type="text"]::placeholder { color: #7c8fb8; }
 .orb { position: relative; width: 86px; height: 86px; border-radius: 50%; margin: 22px auto 18px;
   background:
     radial-gradient(circle at 30% 24%, #ffffff 0%, rgba(255,255,255,.85) 18%, transparent 42%),
-    radial-gradient(circle at 72% 78%, rgba(232,168,200,.55), transparent 55%),
+    radial-gradient(circle at 72% 78%, rgba(232,168,200,.26), transparent 55%),
     radial-gradient(circle at 24% 82%, rgba(143,184,236,.50), transparent 55%),
     radial-gradient(circle at 50% 50%, #fdfbff 0%, #f3ecfb 45%, #e3d9f2 78%, #d5c8ec 100%);
   box-shadow:
@@ -196,6 +196,8 @@ body, button, input, select, textarea { font-family: Comfortaa, -apple-system, s
 /* v43: no borders/rings around the pearl */
 /* v44: calendar + daily schedule dashboard */
 /* v45: editable everything, adaptive real-time */
+/* v46: desktop fit, nav hugs card, pearl less pink */
+/* v47: dock matches column, rows align, title readable */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .orb{width:112px;height:112px;margin:0}
@@ -218,6 +220,25 @@ body[data-theme="ice"]{background:radial-gradient(700px 500px at 20% 10%,rgba(19
 .cal-day.selected{background:linear-gradient(160deg,rgba(143,184,236,.9),rgba(185,167,230,.9));color:#fff}
 .cal-dots{font-size:7px;letter-spacing:2px;color:#7a9bd8;min-height:9px}
 .cal-day.selected .cal-dots{color:#fff}
+
+/* ===== v46: display fit — no stranded nav, desktop uses its width ===== */
+@media (min-width: 720px) {
+  header, main { max-width: 680px; }
+  .card { padding: 28px; }
+  .prism-stage .orb { width: 150px; height: 150px; }
+  .sub { max-width: none; }
+}
+.deck-nav { margin-top: 12px; }
+
+/* ===== v47: alignment + contrast pass ===== */
+.grocery-item { display: grid; grid-template-columns: 118px 1fr; align-items: baseline; }
+.grocery-item span:last-child { text-align: left; }
+#eventTime, #eventTitle, #editType, #editItem, #editTitle, #editDetail, #editExtra { text-align: left !important; }
+@media (min-width: 720px) {
+  .dock { left: 50%; right: auto; transform: translateX(-50%); width: 680px; max-width: 94vw;
+    border-radius: 26px 26px 0 0; border-left: 1px solid rgba(255,255,255,.85); border-right: 1px solid rgba(255,255,255,.85); }
+  .slide .card { min-height: 300px; }
+}
 </style>
 </head>
 <body>
@@ -1584,6 +1605,10 @@ function deckify() {
   function paint() {
     deckIndex = Math.max(0, Math.min(deckIndex, cards.length - 1));
     deck.style.transform = "translateX(-" + (deckIndex * 100) + "%)";
+    Array.prototype.forEach.call(deck.children, function (slide, i) {
+      slide.style.height = i === deckIndex ? "auto" : "0";
+      slide.style.overflow = i === deckIndex ? "visible" : "hidden";
+    });
     Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === deckIndex); });
     nav.querySelector(".deck-count").textContent = (deckIndex + 1) + " / " + cards.length;
     savePlace();
@@ -1667,7 +1692,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
   e.preventDefault(); installPrompt = e;
   const bar = document.createElement("button");
   bar.textContent = "Add Housekeeper to your home screen";
-  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:20";
+  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:176px;z-index:20";
   bar.addEventListener("click", function () { installPrompt.prompt(); bar.remove(); });
   document.body.appendChild(bar);
   setTimeout(function () { bar.remove(); }, 20000);
