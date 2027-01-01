@@ -195,6 +195,7 @@ body { background:
 body, button, input, select, textarea { font-family: Comfortaa, -apple-system, system-ui, sans-serif; }
 
 /* ===== v40: premium bundles ===== */
+/* v41: no PRISM pill above the pearl */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .orb{width:112px;height:112px;margin:0}
@@ -865,7 +866,7 @@ function renderPrism() {
   const stage = document.createElement("section");
   stage.className = "card prism-stage";
   const pct = Math.round((housekeeperRead().closed / housekeeperRead().checks.length) * 100);
-  stage.innerHTML = '<span class="tag tag-self">prism</span><div class="ring-wrap" style="--pct:' + pct + '%"><div class="orb"></div></div><p><strong>' + pct + '% of today closed</strong></p>' + '<h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
+  stage.innerHTML = '<div class="ring-wrap" style="--pct:' + pct + '%"><div class="orb"></div></div><p><strong>' + pct + '% of today closed</strong></p>' + '<h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
   flow.appendChild(stage);
   const voiceCard = document.createElement("section");
   voiceCard.className = "card";
