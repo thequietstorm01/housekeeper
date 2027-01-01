@@ -486,6 +486,14 @@ input, select, textarea { text-align: center !important; }
 .orb.speaking::before { animation-duration: 7s; }
 @keyframes pearlSwirl { from { transform: rotate(0deg) scale(1.05); } to { transform: rotate(360deg) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .orb::before { animation: none; } }
+
+/* ===== v77: floorplan + quiet icons ===== */
+.floorplan { width: 100%; max-width: 460px; margin: 10px auto; display: block; }
+.floorplan rect { fill: rgba(255,255,255,.38); stroke: rgba(122,155,216,.55); stroke-width: 1.4; rx: 10; cursor: pointer; transition: fill .3s ease; }
+.floorplan rect:hover { fill: rgba(185,210,245,.55); }
+.floorplan rect.closed { fill: rgba(168,230,207,.5); }
+.floorplan text { font-family: Comfortaa, sans-serif; font-size: 10.5px; fill: #3c4f7d; text-anchor: middle; pointer-events: none; letter-spacing: .04em; }
+.card h2 svg, .room-icon { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; color: #7a9bd8; }
 </style>
 </head>
 <body>
@@ -549,6 +557,8 @@ const bodyMoves = [
 
 // ---------- Rooms: path-only baseline, one reset each ----------
 const rooms = [
+  { id: "room-entry", tag: "house", title: "Entry + front door",
+    sizes: { couch: "Door path clear. Shoes to one side.", slow: "Entry floor clear, mail to one pile, door opens fully.", standard: "Full reset: entry swept, surfaces clear, keys/mail home." } },
   { id: "room-kitchen", tag: "house", title: "Kitchen",
     sizes: { couch: "One counter spot cleared. Path to the sink open.", slow: "Counters wiped, dishes into dishwasher, trash checked.", standard: "Full reset: counters, stove, floor swept, fridge leftovers tossed." } },
   { id: "room-living", tag: "house", title: "Living room",
@@ -557,6 +567,14 @@ const rooms = [
     sizes: { couch: "Floor path to the bed clear.", slow: "Toys to bins, laundry to hamper, bedding straight.", standard: "Full reset: sorted bins, walkable floor, bedding fresh." } },
   { id: "room-bedroom", tag: "house", title: "Bedroom + closet",
     sizes: { couch: "Bed made. That is the whole move.", slow: "Floor clear, bed made, laundry handled.", standard: "Full reset: surfaces straight, closet floor clear, nothing shoved elsewhere." } },
+  { id: "room-closet", tag: "house", title: "Closet",
+    sizes: { couch: "One bag or pile out. Floor patch visible.", slow: "Floor clear, laundry sorted, door closes.", standard: "Full reset: sorted, labeled zones, nothing shoved." } },
+  { id: "room-desk", tag: "house", title: "Desk + computer corner",
+    sizes: { couch: "Desk surface one clear patch. Chair path open.", slow: "Desk clear, cables tamed, tower dusted.", standard: "Full reset: desk, shelves, floor, setup ready to work." } },
+  { id: "room-hallway", tag: "house", title: "Hallway",
+    sizes: { couch: "Path walkable end to end.", slow: "Floor clear, laundry to hamper, doors open.", standard: "Full reset: swept, surfaces clear, night path safe." } },
+  { id: "room-laundry", tag: "house", title: "Laundry staging",
+    sizes: { couch: "One bag staged by the door.", slow: "Bags sorted, staged, ready for Aaron's run.", standard: "Full reset: sorted, staged, folded put away." } },
   { id: "room-bathroom", tag: "house", title: "Bathrooms",
     sizes: { couch: "Aaron's duty. Your move: leave it waiting, visibly.", slow: "Aaron's duty, Tuesday. Waiting is the system working.", standard: "Aaron's duty. If it waits past Wednesday, it goes on the ledger." } }
 ];
@@ -1911,6 +1929,29 @@ function renderRooms() {
     "<p>Walkable paths, usable surfaces, doors that open. That is the standard. Not a showroom.</p>" +
     "<p>Door script: ask for work order or ID, take two minutes, keep Maven with you. No apology for the house.</p>";
   flow.appendChild(intro);
+  const map = document.createElement("section"); map.className = "card";
+  const plan = [
+    ["room-entry", 8, 8, 118, 64, "Entry"], ["room-living", 134, 8, 178, 118, "Living room"],
+    ["room-kitchen", 320, 8, 132, 118, "Kitchen"], ["room-hallway", 8, 80, 118, 150, "Hallway"],
+    ["room-maven", 134, 134, 118, 118, "Maven's"], ["room-bedroom", 260, 134, 192, 118, "Bedroom"],
+    ["room-closet", 8, 238, 118, 86, "Closet"], ["room-desk", 134, 260, 118, 64, "Desk"],
+    ["room-laundry", 260, 260, 92, 64, "Laundry"], ["room-bathroom", 360, 260, 92, 64, "Bathrooms"]
+  ];
+  map.innerHTML = "<h2>The whole house</h2><p>Tap a room to go there. Mint means closed today.</p>" +
+    '<svg class="floorplan" viewBox="0 0 460 332">' +
+    plan.map(function (cell) {
+      const idx = rooms.findIndex(function (r) { return r.id === cell[0]; });
+      const closed = localStorage.getItem("housekeeper-" + dayKey + "-" + cell[0]);
+      return '<g><rect data-room="' + idx + '" class="' + (closed ? "closed" : "") + '" x="' + cell[1] + '" y="' + cell[2] + '" width="' + cell[3] + '" height="' + cell[4] + '" rx="10"></rect>' +
+        '<text x="' + (cell[1] + cell[3] / 2) + '" y="' + (cell[2] + cell[4] / 2 + 4) + '">' + cell[5] + "</text></g>";
+    }).join("") + "</svg>";
+  map.querySelectorAll("[data-room]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      deckIndex = parseInt(b.dataset.room, 10) + 2; render();
+      if (localStorage.getItem("housekeeper-prism") === "on") speakText(rooms[parseInt(b.dataset.room,10)].title + ".");
+    });
+  });
+  flow.appendChild(map);
   const myRooms = who === "aaron" ? rooms.filter(function(r){ return r.tag === "aaron" || r.id.indexOf("bath") !== -1 || r.id.indexOf("kitchen") !== -1; }) : rooms;
   (myRooms.length ? myRooms : rooms).forEach(function (room) { flow.appendChild(anchorCard(room)); });
 }
