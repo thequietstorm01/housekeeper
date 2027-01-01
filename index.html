@@ -2107,6 +2107,22 @@ function applyGlass(){
 }
 applyGlass();
 setTimeout(function(){document.getElementById("splash").classList.add("gone");},900);
+
+// v75: Prism's voice lives across the whole house.
+document.addEventListener("click", function (e) {
+  if (localStorage.getItem("housekeeper-prism") !== "on") return;
+  const tab = e.target.closest(".dock button, .segmented button");
+  if (tab) { speakText(tab.textContent.trim() + "."); return; }
+  const name = e.target.closest(".name-row button, .who-pill");
+  if (name) return; // name tap already greets in her voice
+  const card = e.target.closest(".card");
+  if (card && !e.target.closest("button, input, select, textarea, a")) {
+    const h = card.querySelector("h2, h3");
+    const body = card.querySelector("p");
+    const line = [h ? h.textContent.trim() : "", body ? body.textContent.trim() : ""].filter(Boolean).join(". ");
+    if (line) speakText(line);
+  }
+});
 render();
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
