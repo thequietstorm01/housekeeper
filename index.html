@@ -195,6 +195,7 @@ body, button, input, select, textarea { font-family: Comfortaa, -apple-system, s
 /* v42: app reopens where you left it */
 /* v43: no borders/rings around the pearl */
 /* v44: calendar + daily schedule dashboard */
+/* v45: editable everything, adaptive real-time */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .orb{width:112px;height:112px;margin:0}
@@ -344,6 +345,179 @@ const repairs = [
   { id: "repair-jan24", date: "2027-01-24", title: "Entertainment center",
     done: "Fully assembled and stable, screws bought ahead of time." }
 ];
+
+// ---------- v45: editable everything + adaptive real-time shifting ----------
+function dataOverrides(){ try { return JSON.parse(localStorage.getItem("housekeeper-data") || "{}"); } catch(e){ return {}; } }
+function applyDataOverrides(){
+  const o = dataOverrides();
+  function merge(list, saved){
+    if (!saved) return;
+    saved.forEach(function(s){
+      const item = list.filter(function(x){ return x.id === s.id; })[0];
+      if (!item) return;
+      Object.keys(s).forEach(function(k){
+        if (k === "sizes" && item.sizes) Object.assign(item.sizes, s.sizes);
+        else item[k] = s[k];
+      });
+    });
+  }
+  merge(anchors, o.anchors); merge(duties, o.duties); merge(daily, o.daily); merge(repairs, o.repairs);
+}
+applyDataOverrides();
+function defaultTimeline(){
+  const morningH = parseInt(localStorage.getItem("housekeeper-prism-morning") || "8", 10);
+  const windH = parseInt(localStorage.getItem("housekeeper-prism-winddown") || "21", 10);
+  function fmtH(h){ return (h % 12 === 0 ? 12 : h % 12) + ":00 " + (h < 12 ? "AM" : "PM"); }
+  return [
+    { time: fmtH(morningH), label: "Prism morning wake-up" },
+    { time: "9:00 AM", label: "Anchors: water, eat sitting, teeth" },
+    { time: "12:00 PM", label: "Prism midday check-in" },
+    { time: "3:00 PM", label: "Prism motivational word" },
+    { time: "5:45 PM", label: "Low-day call closes at 6 PM" },
+    { time: "6:30 PM", label: "Dinner" },
+    { time: "7:30 PM", label: "Bath + bedtime together" },
+    { time: "8:07 PM", label: "Nightly check-in" },
+    { time: fmtH(windH).replace(":00", ":30"), label: "Prism wind-down, bonnet or scarf" }
+  ];
+}
+function getTimeline(){
+  try {
+    const saved = JSON.parse(localStorage.getItem("housekeeper-timeline") || "null");
+    if (saved && saved.length) return saved;
+  } catch(e){}
+  return defaultTimeline();
+}
+function parseTime(t){
+  const m = String(t || "").match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if (!m) return 12 * 60;
+  let h = parseInt(m[1], 10);
+  const min = parseInt(m[2] || "0", 10);
+  const ap = (m[3] || "").toUpperCase();
+  if (ap === "PM" && h < 12) h += 12;
+  if (ap === "AM" && h === 12) h = 0;
+  return h * 60 + min;
+}
+function adaptiveTimeline(lowDay){
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const read = housekeeperRead();
+  let items = getTimeline().map(function(t){
+    let label = t.label;
+    if (/dinner/i.test(label)) label = lowDay ? "Dinner: Aaron (low day named)" : "Dinner lead: Cortney, capacity-sized";
+    if (/anchors/i.test(label) && read.open.length) label = "Anchors open: " + read.open.map(function(m){ return m.title; }).join(", ");
+    if (/anchors/i.test(label) && !read.open.length) label = "Anchors closed. Relief is allowed.";
+    return { time: t.time, label: label, mins: parseTime(t.time) };
+  });
+  items.sort(function(a,b){ return a.mins - b.mins; });
+  let nextMarked = false;
+  return items.map(function(t){
+    let state = "";
+    if (t.mins <= nowMin) state = "past";
+    else if (!nextMarked) { state = "next"; nextMarked = true; }
+    return [t.time, (state === "next" ? "→ Next: " : state === "past" ? "· " : "") + t.label];
+  });
+}
+function adaptiveNowLine(){
+  const read = housekeeperRead();
+  const hour = new Date().getHours();
+  const clock = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  let focus;
+  if (!read.open.length) focus = "everything closed, relief mode";
+  else if (hour < 12) focus = "morning anchor first: " + read.open[0].title;
+  else if (hour < 17) focus = "next open anchor: " + read.open[0].title;
+  else if (hour < 20) focus = read.lowDay ? "low day named, dinner is Aaron's" : "dinner decision before 6 PM";
+  else focus = "wind-down: bonnet, lights low, name tomorrow";
+  return '<p><strong>Right now (' + clock + '):</strong> ' + focus + '. Capacity: ' + capacity + '.</p>';
+}
+let editorState = { type: "anchors", index: 0 };
+function editorCollections(){
+  return {
+    anchors: { label: "Anchors", list: anchors },
+    duties: { label: "Weekly duties", list: duties },
+    daily: { label: "Daily duties", list: daily },
+    repairs: { label: "Repair deadlines", list: repairs },
+    schedule: { label: "Daily schedule", list: getTimeline() }
+  };
+}
+function buildEditorCard(){
+  const cols = editorCollections();
+  const col = cols[editorState.type];
+  if (editorState.index >= col.list.length) editorState.index = 0;
+  const item = col.list[editorState.index];
+  const card = document.createElement("section");
+  card.className = "card";
+  const titleVal = editorState.type === "schedule" ? item.label : item.title;
+  const detailVal = editorState.type === "anchors" ? item.sizes.slow :
+    editorState.type === "schedule" ? "" : (item.done || "");
+  const extraVal = editorState.type === "anchors" ? item.sizes.couch :
+    editorState.type === "duties" ? item.owner + " " + item.day :
+    editorState.type === "daily" ? item.owner :
+    editorState.type === "repairs" ? item.date :
+    item.time;
+  const extraHint = editorState.type === "anchors" ? "Couch version" :
+    editorState.type === "duties" ? "Owner + day number (0 Sun – 6 Sat), e.g. aaron 2" :
+    editorState.type === "daily" ? "Owner: cortney, aaron, or both" :
+    editorState.type === "repairs" ? "Date YYYY-MM-DD" : "Time, e.g. 6:30 PM";
+  card.innerHTML = '<span class="tag tag-self">edit</span><h2>Make it yours</h2>' +
+    '<p>Everything is editable here. Saves instantly, shifts with your day.</p>' +
+    '<select id="editType" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.65);font-family:inherit;color:#3c4f7d">' +
+    Object.keys(cols).map(function(k){ return '<option value="' + k + '"' + (k === editorState.type ? ' selected' : '') + '>' + cols[k].label + '</option>'; }).join("") + '</select>' +
+    '<select id="editItem" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.65);font-family:inherit;color:#3c4f7d;margin-top:10px">' +
+    col.list.map(function(x, i){ return '<option value="' + i + '"' + (i === editorState.index ? ' selected' : '') + '>' + (editorState.type === "schedule" ? x.time + " · " + x.label : x.title) + '</option>'; }).join("") + '</select>' +
+    '<input type="text" id="editTitle" value="' + String(titleVal).replace(/"/g, "&quot;") + '">' +
+    (editorState.type === "schedule" ? '' : '<input type="text" id="editDetail" value="' + String(detailVal).replace(/"/g, "&quot;") + '">') +
+    '<input type="text" id="editExtra" value="' + String(extraVal).replace(/"/g, "&quot;") + '" placeholder="' + extraHint + '">' +
+    '<p>' + extraHint + '</p>' +
+    '<div class="row"><button data-act="saveEdit">Save edit</button><button class="ghost" data-act="resetEdits">Reset all edits</button></div><p class="status"></p>';
+  card.querySelector("#editType").addEventListener("change", function(e){
+    editorState = { type: e.target.value, index: 0 }; render();
+  });
+  card.querySelector("#editItem").addEventListener("change", function(e){
+    editorState.index = parseInt(e.target.value, 10); render();
+  });
+  card.querySelector('[data-act="saveEdit"]').addEventListener("click", function(){
+    const title = card.querySelector("#editTitle").value.trim();
+    const detailEl = card.querySelector("#editDetail");
+    const detail = detailEl ? detailEl.value.trim() : "";
+    const extra = card.querySelector("#editExtra").value.trim();
+    if (editorState.type === "schedule") {
+      const list = getTimeline();
+      list[editorState.index] = { time: extra || list[editorState.index].time, label: title };
+      localStorage.setItem("housekeeper-timeline", JSON.stringify(list));
+    } else {
+      if (editorState.type === "anchors") {
+        item.title = title; item.sizes.slow = detail; item.sizes.couch = extra;
+      } else if (editorState.type === "duties") {
+        const parts = extra.split(/\s+/);
+        item.title = title; item.done = detail;
+        if (parts[0]) item.owner = parts[0].toLowerCase();
+        if (parts[1] !== undefined && !isNaN(parseInt(parts[1], 10))) item.day = parseInt(parts[1], 10);
+      } else if (editorState.type === "daily") {
+        item.title = title; item.done = detail; if (extra) item.owner = extra.toLowerCase();
+      } else if (editorState.type === "repairs") {
+        item.title = title; item.done = detail; if (extra) item.date = extra;
+      }
+      const o = dataOverrides();
+      o[editorState.type] = col.list;
+      localStorage.setItem("housekeeper-data", JSON.stringify(o));
+    }
+    card.querySelector(".status").textContent = speakText("Saved. Housekeeper shifted with you.");
+    setTimeout(render, 500);
+  });
+  card.querySelector('[data-act="resetEdits"]').addEventListener("click", function(){
+    localStorage.removeItem("housekeeper-data");
+    localStorage.removeItem("housekeeper-timeline");
+    card.querySelector(".status").textContent = "Edits cleared. Reload to restore originals.";
+    setTimeout(function(){ location.reload(); }, 700);
+  });
+  return card;
+}
+// Real-time shift: re-read the day every minute, never while typing or talking
+setInterval(function(){
+  if (convoOn) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (/INPUT|SELECT|TEXTAREA/.test(tag || "")) return;
+  if (view === "today" || view === "prism") render();
+}, 60000);
 
 // ============================================================
 // STATE
@@ -891,23 +1065,10 @@ function renderCalendar() {
     '<p>' + (read.open.length ? 'Next: <strong>' + read.open[0].title + '</strong> — ' + read.open[0].sizes[capacity] : 'All anchors closed. Relief is allowed.') + '</p>' +
     '<p>' + (read.duty ? 'House duty: ' + read.duty.title + ' (' + ownerLabel(ownerOf(read.duty)) + '). ' : '') +
     (read.nextRepair ? 'Next repair: ' + read.nextRepair.title + ' by ' + read.nextRepair.date + '.' : 'All repairs closed.') + '</p>' +
-    (read.tomorrow ? '<p>Tomorrow first: ' + read.tomorrow + '</p>' : '');
+    adaptiveNowLine() + (read.tomorrow ? '<p>Tomorrow first: ' + read.tomorrow + '</p>' : '');
   flow.appendChild(dash);
 
-  const morningH = parseInt(localStorage.getItem("housekeeper-prism-morning") || "8", 10);
-  const windH = parseInt(localStorage.getItem("housekeeper-prism-winddown") || "21", 10);
-  function fmtH(h){ return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? " AM" : " PM"); }
-  const timeline = [
-    [fmtH(morningH), "Prism morning wake-up"],
-    ["Morning", "Anchors: water, eat sitting, teeth"],
-    ["12:00 PM", "Prism midday check-in"],
-    ["3:00 PM", "Prism motivational word"],
-    ["5:45 PM", "Low-day call closes at 6 PM"],
-    ["Evening", lowDay ? "Dinner: Aaron (low day)" : "Dinner lead: Cortney, capacity-sized"],
-    ["Evening", "Bath + bedtime together"],
-    ["8:07 PM", "Nightly check-in"],
-    [fmtH(windH) + ":30", "Prism wind-down, bonnet or scarf"]
-  ];
+  const timeline = adaptiveTimeline(lowDay);
   const todaysEvents = calEvents().filter(function(e){ return e.date === calSelected; })
     .sort(function(a,b){ return (a.time||"").localeCompare(b.time||""); });
   const sched = document.createElement("section");
@@ -991,6 +1152,7 @@ function renderCalendar() {
     });
   });
   flow.appendChild(detail);
+  flow.appendChild(buildEditorCard());
 }
 
 function renderPrism() {
