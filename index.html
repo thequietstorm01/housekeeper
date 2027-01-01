@@ -494,6 +494,10 @@ input, select, textarea { text-align: center !important; }
 .floorplan rect.closed { fill: rgba(168,230,207,.5); }
 .floorplan text { font-family: Comfortaa, sans-serif; font-size: 10.5px; fill: #3c4f7d; text-anchor: middle; pointer-events: none; letter-spacing: .04em; }
 .card h2 svg, .room-icon { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; color: #7a9bd8; }
+
+/* ===== v78: true circle on calendar ===== */
+.cal-day { aspect-ratio: 1; width: 46px; max-width: 100%; margin: 0 auto; justify-content: center; border-radius: 50% !important; padding: 0 !important; }
+.cal-day.today { outline: none; box-shadow: inset 0 0 0 2px #7a9bd8; }
 </style>
 </head>
 <body>
