@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; min-height: 100vh; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3c4f7d; line-height: 1.6; padding: 48px 20px 110px; background:
+body { margin: 0; min-height: 100vh; font-family: Comfortaa, -apple-system, system-ui, sans-serif; /* v39: one font, whole app */ color: #3c4f7d; line-height: 1.6; padding: 48px 20px 110px; background:
   radial-gradient(600px 400px at 15% 10%, rgba(185,167,230,.45), transparent 60%),
   radial-gradient(700px 500px at 85% 25%, rgba(232,168,200,.40), transparent 60%),
   radial-gradient(800px 600px at 50% 90%, rgba(143,184,236,.45), transparent 60%),
@@ -191,9 +191,29 @@ body { background:
 .card p { max-width: 340px; margin-left: auto; margin-right: auto; }
 .card input[type="text"], .card select { text-align: center; }
 .dayhead { text-align: center; }
+/* ===== v39: Comfortaa everywhere, no exceptions ===== */
+body, button, input, select, textarea { font-family: Comfortaa, -apple-system, system-ui, sans-serif; }
+
+/* ===== v40: premium bundles ===== */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
+#splash.gone{opacity:0;pointer-events:none}
+#splash .orb{width:112px;height:112px;margin:0}
+.ring-wrap{width:168px;height:168px;margin:8px auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7a9bd8 var(--pct,0%),rgba(255,255,255,.45) 0);box-shadow:0 18px 38px rgba(122,155,216,.22)}
+.ring-wrap .orb{width:138px;height:138px;margin:0}
+body[data-theme="rain"]{background:radial-gradient(700px 500px at 20% 10%,rgba(122,155,216,.5),transparent 60%),radial-gradient(800px 600px at 85% 90%,rgba(120,140,190,.45),transparent 60%),linear-gradient(#e8eef8,#dbe5f4);background-attachment:fixed}
+body[data-theme="dusk"]{background:radial-gradient(700px 500px at 20% 10%,rgba(120,105,190,.55),transparent 60%),radial-gradient(800px 600px at 85% 90%,rgba(80,100,170,.5),transparent 60%),linear-gradient(#dfe4f5,#cbd4ee);background-attachment:fixed}
+body[data-theme="ice"]{background:radial-gradient(700px 500px at 20% 10%,rgba(190,225,245,.65),transparent 60%),radial-gradient(800px 600px at 85% 90%,rgba(170,205,240,.55),transparent 60%),linear-gradient(#f7fbff,#e6f2fb);background-attachment:fixed}
+.breath{width:120px;height:120px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe9fb 55%,#b9c9ec);animation:breath 8s ease-in-out infinite}
+@keyframes breath{0%,100%{transform:scale(.82)}50%{transform:scale(1.08)}}
+.grocery-item{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(124,143,184,.16);text-align:left}
+.grocery-item.done span{text-decoration:line-through;opacity:.55}
+.card.pearl-burst{animation:burst .75s ease}
+@keyframes burst{0%{transform:scale(1)}35%{transform:scale(1.025);box-shadow:0 0 0 14px rgba(255,255,255,.35),0 18px 44px rgba(122,155,216,.28)}100%{transform:scale(1)}}
+@media print{.dock,.deck-nav,.quiet-row{display:none!important}body{padding:20px;background:#fff}.card{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
+<div id="splash"><div class="orb"></div><strong>Housekeeper</strong><span>Prism is waking up…</span></div>
 <header>
   <p class="kicker">Housekeeper</p>
   <h1 id="viewTitle">Today</h1>
@@ -383,7 +403,8 @@ function anchorCard(move) {
     btn.addEventListener("click", function () {
       localStorage.setItem("housekeeper-" + dayKey + "-" + move.id, btn.dataset.choice);
       logClosure(move, btn.dataset.choice);
-      if (navigator.vibrate) navigator.vibrate(18);
+      if (localStorage.getItem("housekeeper-haptics") !== "off" && navigator.vibrate) navigator.vibrate(18);
+      card.classList.add("pearl-burst"); premiumChime();
       status.innerHTML = "Closed: " + btn.dataset.choice + '. <button class="ghost undo-btn" type="button">Undo</button>';
       status.querySelector(".undo-btn").addEventListener("click", function () {
         localStorage.removeItem("housekeeper-" + dayKey + "-" + move.id);
@@ -438,12 +459,6 @@ function dutyCard(duty, keyPrefix) {
 let stayTimer = null;
 let convoOn = false;
 let convoRec = null;
-function setOrb(state) {
-  document.querySelectorAll(".orb").forEach(function (o) {
-    o.classList.remove("listening", "speaking");
-    if (state) o.classList.add(state);
-  });
-}
 function startConversation(statusEl) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { statusEl.textContent = speakText("Conversation needs Chrome or Edge, and a secure page. Hosting unlocks me fully."); return; }
@@ -587,6 +602,12 @@ function prismTick() {
 setInterval(prismTick, 30000);
 
 // ---------- Talk to Housekeeper: hear, understand, answer aloud ----------
+function setOrb(state) {
+  document.querySelectorAll(".orb").forEach(function (o) {
+    o.classList.remove("listening", "speaking");
+    if (state) o.classList.add(state);
+  });
+}
 function speakText(text) {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
@@ -667,10 +688,29 @@ function handleCommand(raw) {
   if (cmd.indexOf("good morning") !== -1 || cmd.indexOf("wake") !== -1) return prismSay("morning");
   if (cmd.indexOf("check in") !== -1 || cmd.indexOf("check-in") !== -1) return prismSay("checkin");
   if (cmd.indexOf("water") !== -1) return speakText("Water: " + anchors[0].sizes[capacity]);
+  if (cmd.indexOf("brief") !== -1 || cmd.indexOf("insights") !== -1) return speakText(premiumInsights());
+  if (cmd.indexOf("theme") !== -1) { const t=["pearl","rain","dusk","ice"].filter(function(x){return cmd.indexOf(x)!==-1;})[0]||"pearl"; localStorage.setItem("housekeeper-theme",t); document.body.dataset.theme=t; return speakText("Theme changed to "+t+"."); }
+  if (cmd.indexOf("grocery") !== -1) { const item=raw.replace(/add|grocery|to the list/gi,"").trim(); if(item){const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");list.push({text:item,done:false});localStorage.setItem("housekeeper-grocery",JSON.stringify(list));return speakText(item+" added to groceries.");} }
   if (cmd.indexOf("thank") !== -1) return speakText("Always. Structure, order, fairness, relief.");
   return speakText("I heard: " + raw + ". Try: what's next, done, couch, skip, low day, or open routines.");
 }
 
+// ---------- v40 premium helpers ----------
+function premiumChime(){
+  if(localStorage.getItem("housekeeper-sound")==="off") return;
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.06,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.45);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.5);}catch(e){}
+}
+let rainNodes=null;
+function toggleRain(status){
+  if(rainNodes){rainNodes.src.stop();rainNodes=null;status.textContent="Rain off.";return;}
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.35;const src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;const filter=ctx.createBiquadFilter();filter.type="lowpass";filter.frequency.value=900;const gain=ctx.createGain();gain.gain.value=.05;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();rainNodes={src:src};status.textContent="Rain on. Overcast, as requested.";}catch(e){status.textContent="Rain needs a tap in this browser.";}
+}
+function premiumInsights(){
+  const log=JSON.parse(localStorage.getItem("housekeeper-log")||"[]");
+  const counts={done:0,couch:0,skip:0};log.forEach(function(e){if(counts[e.choice]!==undefined)counts[e.choice]++;});
+  const total=counts.done+counts.couch+counts.skip;
+  return total?("All-time closures: "+counts.done+" done, "+counts.couch+" couch, "+counts.skip+" skip. No streaks, no debt. Couch is data, not failure."):"Insights unlock as you close anchors. No streaks, no debt.";
+}
 // ============================================================
 // VIEWS — Today (Self / House / Tonight), Prism, Routines, Rooms, Gate
 // ============================================================
@@ -809,6 +849,14 @@ function renderToday() {
     render();
   });
   flow.appendChild(addCard);
+
+  const grocery=document.createElement("section");grocery.className="card";
+  grocery.innerHTML='<span class="tag tag-house">premium</span><h2>Grocery list</h2><p>Aaron runs groceries. The list holds it so nobody has to remember.</p><div class="grocery-list"></div><input type="text" placeholder="Add grocery item..."><div class="row"><button data-act="addGrocery">Add item</button><button class="ghost" data-act="clearGrocery">Clear done</button></div>';
+  function paintGrocery(){const items=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");grocery.querySelector(".grocery-list").innerHTML=items.map(function(item,i){return '<div class="grocery-item '+(item.done?'done':'')+'"><span>'+item.text+'</span><button class="ghost" data-grocery="'+i+'">'+(item.done?'Undo':'Done')+'</button></div>';}).join("")||'<p>List is empty.</p>';grocery.querySelectorAll("[data-grocery]").forEach(function(b){b.addEventListener("click",function(){const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");list[Number(b.dataset.grocery)].done=!list[Number(b.dataset.grocery)].done;localStorage.setItem("housekeeper-grocery",JSON.stringify(list));paintGrocery();});});}
+  paintGrocery();
+  grocery.querySelector('[data-act="addGrocery"]').addEventListener("click",function(){const val=grocery.querySelector("input").value.trim();if(!val)return;const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]");list.push({text:val,done:false});localStorage.setItem("housekeeper-grocery",JSON.stringify(list));render();});
+  grocery.querySelector('[data-act="clearGrocery"]').addEventListener("click",function(){const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]").filter(function(i){return !i.done;});localStorage.setItem("housekeeper-grocery",JSON.stringify(list));render();});
+  flow.appendChild(grocery);
   }
 }
 
@@ -816,7 +864,8 @@ function renderPrism() {
   flow.innerHTML = "";
   const stage = document.createElement("section");
   stage.className = "card prism-stage";
-  stage.innerHTML = '<span class="tag tag-self">prism</span><div class="orb"></div><h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
+  const pct = Math.round((housekeeperRead().closed / housekeeperRead().checks.length) * 100);
+  stage.innerHTML = '<span class="tag tag-self">prism</span><div class="ring-wrap" style="--pct:' + pct + '%"><div class="orb"></div></div><p><strong>' + pct + '% of today closed</strong></p>' + '<h2>Prism</h2><p>Your voice in the house. She speaks first, listens without rushing you, and holds the schedule so your head does not have to.</p>';
   flow.appendChild(stage);
   const voiceCard = document.createElement("section");
   voiceCard.className = "card";
@@ -825,6 +874,7 @@ function renderPrism() {
     "<p>Hear the next open anchor read aloud, or start a quiet 10 minutes together. No pressure, just company.</p>" +
     '<div class="row"><button data-act="speak">Hear what\'s next</button>' +
     '<button class="ghost" data-act="stay">Stay 10 minutes</button></div>' +
+    '<div class="orb"></div>' +
     '<div class="row"><button data-act="convo">Conversation with Prism</button>' +
     '<button class="ghost" data-act="listen">Talk to Housekeeper</button></div>' +
     '<input type="text" placeholder="Or type a command: what\'s next, done, couch, low day...">' +
@@ -980,6 +1030,24 @@ function renderPrism() {
     tst.textContent = speakText(val);
   });
   flow.appendChild(tune);
+
+  const premium=document.createElement("section");premium.className="card";
+  const read=housekeeperRead();
+  premium.innerHTML='<span class="tag tag-self">premium</span><h2>Daily brief</h2><p>'+read.closed+' of '+read.checks.length+' anchors closed. Capacity: '+capacity+'. '+(read.open.length?'Next: '+read.open[0].title+'.':'Nothing open.')+' '+(read.nextRepair?'Next repair: '+read.nextRepair.title+' by '+read.nextRepair.date+'.':'')+'</p><p>'+premiumInsights()+'</p><div class="row"><button data-act="brief">Hear brief</button><button class="ghost" data-act="print">Print household report</button></div><p class="status"></p>';
+  premium.querySelector('[data-act="brief"]').addEventListener("click",function(){premium.querySelector(".status").textContent=prismSay("checkin");});
+  premium.querySelector('[data-act="print"]').addEventListener("click",function(){window.print();});
+  flow.appendChild(premium);
+  const calm=document.createElement("section");calm.className="card";
+  calm.innerHTML='<span class="tag tag-self">premium</span><h2>Focus + calm</h2><div class="breath"></div><p>Breathe with the pearl. Focus holds one thing; rain stays optional.</p><div class="row"><button data-act="focus">Focus 25</button><button class="ghost" data-act="rain">Rain sound</button></div><p class="status"></p>';
+  calm.querySelector('[data-act="rain"]').addEventListener("click",function(){toggleRain(calm.querySelector(".status"));});
+  calm.querySelector('[data-act="focus"]').addEventListener("click",function(){let left=1500;const st=calm.querySelector(".status");st.textContent="Focus held. 25:00 left.";const t=setInterval(function(){left--;if(left<=0){clearInterval(t);st.textContent=speakText("Focus complete. Gate check, then pleasure clean.");return;}st.textContent="Focus held. "+Math.floor(left/60)+":"+(left%60<10?"0":"")+(left%60)+" left.";},1000);});
+  flow.appendChild(calm);
+  const settings=document.createElement("section");settings.className="card";
+  settings.innerHTML='<span class="tag tag-self">premium</span><h2>Themes + feel</h2><p>One tap changes the whole house. Sound and haptics stay yours to veto.</p><div class="row"><button class="ghost" data-theme="pearl">Pearl</button><button class="ghost" data-theme="rain">Rain</button><button class="ghost" data-theme="dusk">Dusk</button><button class="ghost" data-theme="ice">Ice</button></div><div class="row"><button class="ghost" data-act="sound">Sound on/off</button><button class="ghost" data-act="haptics">Haptics on/off</button></div><p class="status"></p>';
+  settings.querySelectorAll("[data-theme]").forEach(function(b){b.addEventListener("click",function(){localStorage.setItem("housekeeper-theme",b.dataset.theme);document.body.dataset.theme=b.dataset.theme;settings.querySelector(".status").textContent="Theme: "+b.dataset.theme+".";});});
+  settings.querySelector('[data-act="sound"]').addEventListener("click",function(){const off=localStorage.getItem("housekeeper-sound")==="off";localStorage.setItem("housekeeper-sound",off?"on":"off");settings.querySelector(".status").textContent="Sound "+(off?"on":"off")+".";});
+  settings.querySelector('[data-act="haptics"]').addEventListener("click",function(){const off=localStorage.getItem("housekeeper-haptics")==="off";localStorage.setItem("housekeeper-haptics",off?"on":"off");settings.querySelector(".status").textContent="Haptics "+(off?"on":"off")+".";});
+  flow.appendChild(settings);
 }
 
 function renderRoutines() {
@@ -1197,6 +1265,7 @@ function renderGate() {
   flow.appendChild(work);
 }
 
+
 // ============================================================
 // DECK — swipe navigation, no endless scroll
 // ============================================================
@@ -1239,7 +1308,8 @@ function deckify() {
 
 function render() {
   document.getElementById("viewTitle").textContent =
-    view === "today" ? "Today" : view === "prism" ? "Prism" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
+    view === "today" ? "Today" : view === "prism" ? "" : view === "routines" ? "Routines" : view === "rooms" ? "Rooms" : "Gate";
+  document.getElementById("viewTitle").style.display = view === "prism" ? "none" : ""; // v38: no duplicate Prism title
   if (view === "today") renderToday();
   else if (view === "prism") renderPrism();
   else if (view === "routines") renderRoutines();
@@ -1305,6 +1375,8 @@ window.addEventListener("beforeinstallprompt", function (e) {
   document.body.appendChild(bar);
   setTimeout(function () { bar.remove(); }, 20000);
 });
+document.body.dataset.theme = localStorage.getItem("housekeeper-theme") || "pearl";
+setTimeout(function(){document.getElementById("splash").classList.add("gone");},900);
 render();
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
