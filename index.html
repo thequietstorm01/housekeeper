@@ -543,6 +543,14 @@ body { background: radial-gradient(600px 400px at 15% 10%, rgba(168,196,236,.38)
 /* ===== v91: dock cohesive with layout ===== */
 .dock { left: 16px !important; right: 16px !important; transform: none !important; max-width: 560px; margin: 0 auto; bottom: 18px !important; border-radius: 999px !important; padding: 8px 14px !important; justify-content: space-around !important; }
 @media (min-width: 640px) { .dock { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; width: min(560px, calc(100vw - 32px)); } }
+
+/* ===== v92: whiter everything ===== */
+html { background: #ffffff !important; }
+body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
+.card { background: rgba(255,255,255,.82) !important; }
+.segmented, .dock { background: rgba(255,255,255,.78) !important; }
+.orb { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fdfdff 45%, #eef3fd 78%, #dde8fa 100%) !important; }
+.orb::before { filter: blur(14px) saturate(.72) brightness(1.12) !important; }
 </style>
 </head>
 <body>
