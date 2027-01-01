@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Housekeeper</title>
 <link rel="manifest" href="manifest.json">
@@ -496,8 +497,19 @@ input, select, textarea { text-align: center !important; }
 .card h2 svg, .room-icon { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; color: #7a9bd8; }
 
 /* ===== v78: true circle on calendar ===== */
-.cal-day { aspect-ratio: 1; width: 46px; max-width: 100%; margin: 0 auto; justify-content: center; border-radius: 50% !important; padding: 0 !important; }
+.cal-day { aspect-ratio: 1; width: 46px; max-width: 100%; margin: 0 auto; justify-content: center; border-radius: 14px !important; padding: 0 !important; }
 .cal-day.today { outline: none; box-shadow: inset 0 0 0 2px #7a9bd8; }
+
+/* ===== v80: kill the traveling sheen line ===== */
+.cal-day.selected { border-radius: 14px !important; }
+.card::after { animation: none !important; transform: none !important; background: linear-gradient(115deg, transparent 55%, rgba(255,255,255,.22) 75%, transparent 95%) !important; }
+
+/* ===== v83: mobile light + contrast ===== */
+:root { color-scheme: light only; }
+@media (max-width: 640px) {
+  .segmented button { font-size: 13px; }
+  .name-row button, .who-row button { color: #42557f; }
+}
 </style>
 </head>
 <body>
@@ -1120,6 +1132,7 @@ function speakText(text) {
       return text;
     }
     speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
     const u = new SpeechSynthesisUtterance(text);
     if (voiceName) {
       const match = speechSynthesis.getVoices().filter(function (v) { return v.name === voiceName; })[0];
@@ -1139,6 +1152,7 @@ function speakText(text) {
       setOrb(convoOn ? "listening" : ""); };
     u.onerror = u.onend;
     speechSynthesis.speak(u);
+    setTimeout(function () { if (!speechSynthesis.speaking && !speechSynthesis.pending) { speechSynthesis.resume(); speechSynthesis.speak(u); } }, 700);
   }
   return text;
 }
@@ -2131,7 +2145,7 @@ window.addEventListener("beforeinstallprompt", function (e) {
   e.preventDefault(); installPrompt = e;
   const bar = document.createElement("button");
   bar.textContent = "Add Housekeeper to your home screen";
-  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:176px;z-index:20";
+  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:20;white-space:nowrap";
   bar.addEventListener("click", function () { installPrompt.prompt(); bar.remove(); });
   document.body.appendChild(bar);
   setTimeout(function () { bar.remove(); }, 20000);
