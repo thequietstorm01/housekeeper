@@ -55,10 +55,6 @@ input[type="text"]::placeholder { color: #7c8fb8; }
     radial-gradient(circle at 24% 82%, rgba(143,184,236,.50), transparent 55%),
     radial-gradient(circle at 50% 50%, #fdfbff 0%, #f3ecfb 45%, #e3d9f2 78%, #d5c8ec 100%);
   box-shadow:
-    0 0 0 10px rgba(255,255,255,.28),
-    0 0 0 11px rgba(255,255,255,.55),
-    0 0 0 22px rgba(255,255,255,.14),
-    0 0 0 23px rgba(255,255,255,.35),
     0 18px 38px rgba(122,155,216,.28),
     inset -10px -14px 26px rgba(185,167,230,.35),
     inset 8px 10px 20px rgba(255,255,255,.95);
@@ -196,10 +192,13 @@ body, button, input, select, textarea { font-family: Comfortaa, -apple-system, s
 
 /* ===== v40: premium bundles ===== */
 /* v41: no PRISM pill above the pearl */
+/* v42: app reopens where you left it */
+/* v43: no borders/rings around the pearl */
+/* v44: calendar + daily schedule dashboard */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#f2f6ff,#e4ebff);transition:opacity .7s ease;font-family:Comfortaa,sans-serif;color:#3c4f7d}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .orb{width:112px;height:112px;margin:0}
-.ring-wrap{width:168px;height:168px;margin:8px auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7a9bd8 var(--pct,0%),rgba(255,255,255,.45) 0);box-shadow:0 18px 38px rgba(122,155,216,.22)}
+.ring-wrap{width:168px;height:168px;margin:8px auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none}
 .ring-wrap .orb{width:138px;height:138px;margin:0}
 body[data-theme="rain"]{background:radial-gradient(700px 500px at 20% 10%,rgba(122,155,216,.5),transparent 60%),radial-gradient(800px 600px at 85% 90%,rgba(120,140,190,.45),transparent 60%),linear-gradient(#e8eef8,#dbe5f4);background-attachment:fixed}
 body[data-theme="dusk"]{background:radial-gradient(700px 500px at 20% 10%,rgba(120,105,190,.55),transparent 60%),radial-gradient(800px 600px at 85% 90%,rgba(80,100,170,.5),transparent 60%),linear-gradient(#dfe4f5,#cbd4ee);background-attachment:fixed}
@@ -211,6 +210,13 @@ body[data-theme="ice"]{background:radial-gradient(700px 500px at 20% 10%,rgba(19
 .card.pearl-burst{animation:burst .75s ease}
 @keyframes burst{0%{transform:scale(1)}35%{transform:scale(1.025);box-shadow:0 0 0 14px rgba(255,255,255,.35),0 18px 44px rgba(122,155,216,.28)}100%{transform:scale(1)}}
 @media print{.dock,.deck-nav,.quiet-row{display:none!important}body{padding:20px;background:#fff}.card{box-shadow:none;break-inside:avoid}}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.cal-head{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8a97b5;text-align:center}
+.cal-day{padding:10px 0 6px;border-radius:14px;background:rgba(255,255,255,.45);color:#3c4f7d;box-shadow:none;border:1px solid rgba(255,255,255,.7);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal-day.today{outline:2px solid #7a9bd8}
+.cal-day.selected{background:linear-gradient(160deg,rgba(143,184,236,.9),rgba(185,167,230,.9));color:#fff}
+.cal-dots{font-size:7px;letter-spacing:2px;color:#7a9bd8;min-height:9px}
+.cal-day.selected .cal-dots{color:#fff}
 </style>
 </head>
 <body>
@@ -356,9 +362,14 @@ document.getElementById("dateline").textContent =
   " · What's next, sized to your capacity. Couch counts.";
 
 let capacity = localStorage.getItem("housekeeper-capacity") || "slow";
-let view = "today";
-let person = "all";
-let todaySection = "self";
+// v42: remember last place — view, section, card, filter
+const savedPlace = (function(){ try { return JSON.parse(localStorage.getItem("housekeeper-place") || "{}"); } catch(e){ return {}; } })();
+let view = ["today","prism","routines","rooms","gate"].indexOf(savedPlace.view) !== -1 ? savedPlace.view : "today";
+let person = ["all","cortney","aaron","both"].indexOf(savedPlace.person) !== -1 ? savedPlace.person : "all";
+let todaySection = ["self","house","tonight","calendar"].indexOf(savedPlace.section) !== -1 ? savedPlace.section : "self";
+function savePlace(){
+  localStorage.setItem("housekeeper-place", JSON.stringify({ view: view, section: todaySection, deck: deckIndex, person: person }));
+}
 let who = localStorage.getItem("housekeeper-who") || "cortney";
 const flow = document.getElementById("flow");
 
@@ -667,6 +678,7 @@ function handleCommand(raw) {
     render();
     return speakText("Low day named. Dinner is Aaron's tonight.");
   }
+  if (cmd.indexOf("calendar") !== -1 || cmd.indexOf("schedule") !== -1) { view = "today"; todaySection = "calendar"; render(); return speakText("Calendar. Dashboard, daily schedule, and the month."); }
   if (cmd.indexOf("routines") !== -1) { view = "routines"; render(); return speakText("Routines. Repair deadlines first, then the week."); }
   if (cmd.indexOf("rooms") !== -1) { view = "rooms"; render(); return speakText("Rooms. Path-only baseline. Not a showroom."); }
   if (cmd.indexOf("gate") !== -1) { view = "gate"; render(); return speakText("Gate. Work before pleasure. Veto always honored."); }
@@ -772,7 +784,7 @@ function renderToday() {
   flow.innerHTML = "";
   const tabs = document.createElement("div");
   tabs.className = "segmented section-tabs";
-  [["self", "Self"], ["house", "House"], ["tonight", "Tonight"]].forEach(function (pair) {
+  [["self", "Self"], ["house", "House"], ["tonight", "Tonight"], ["calendar", "Calendar"]].forEach(function (pair) {
     const b = document.createElement("button");
     b.textContent = pair[1];
     if (todaySection === pair[0]) b.className = "active";
@@ -780,6 +792,7 @@ function renderToday() {
     tabs.appendChild(b);
   });
   flow.appendChild(tabs);
+  if (todaySection === "calendar") { renderCalendar(); return; }
   if (todaySection === "self") {
   anchors.forEach(function (move) { flow.appendChild(anchorCard(move)); });
   flow.appendChild(anchorCard(bodyMoves[today.getDay()]));
@@ -859,6 +872,125 @@ function renderToday() {
   grocery.querySelector('[data-act="clearGrocery"]').addEventListener("click",function(){const list=JSON.parse(localStorage.getItem("housekeeper-grocery")||"[]").filter(function(i){return !i.done;});localStorage.setItem("housekeeper-grocery",JSON.stringify(list));render();});
   flow.appendChild(grocery);
   }
+}
+
+// ---------- v44: calendar + daily schedule dashboard ----------
+let calCursor = { y: today.getFullYear(), m: today.getMonth() };
+let calSelected = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+function isoOf(y,m,d){ return y + "-" + String(m+1).padStart(2,"0") + "-" + String(d).padStart(2,"0"); }
+function calEvents(){ try { return JSON.parse(localStorage.getItem("housekeeper-events") || "[]"); } catch(e){ return []; } }
+function renderCalendar() {
+  const read = housekeeperRead();
+  const pct = Math.round((read.closed / read.checks.length) * 100);
+  const lowDay = localStorage.getItem("housekeeper-lowday-" + dayKey);
+  const dash = document.createElement("section");
+  dash.className = "card";
+  dash.innerHTML = '<span class="tag tag-self">dashboard</span><h2>' +
+    today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}) + '</h2>' +
+    '<p><strong>' + pct + '% of today closed</strong> · Capacity: ' + capacity + (lowDay ? ' · Low day named, dinner is Aaron\'s' : '') + '</p>' +
+    '<p>' + (read.open.length ? 'Next: <strong>' + read.open[0].title + '</strong> — ' + read.open[0].sizes[capacity] : 'All anchors closed. Relief is allowed.') + '</p>' +
+    '<p>' + (read.duty ? 'House duty: ' + read.duty.title + ' (' + ownerLabel(ownerOf(read.duty)) + '). ' : '') +
+    (read.nextRepair ? 'Next repair: ' + read.nextRepair.title + ' by ' + read.nextRepair.date + '.' : 'All repairs closed.') + '</p>' +
+    (read.tomorrow ? '<p>Tomorrow first: ' + read.tomorrow + '</p>' : '');
+  flow.appendChild(dash);
+
+  const morningH = parseInt(localStorage.getItem("housekeeper-prism-morning") || "8", 10);
+  const windH = parseInt(localStorage.getItem("housekeeper-prism-winddown") || "21", 10);
+  function fmtH(h){ return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? " AM" : " PM"); }
+  const timeline = [
+    [fmtH(morningH), "Prism morning wake-up"],
+    ["Morning", "Anchors: water, eat sitting, teeth"],
+    ["12:00 PM", "Prism midday check-in"],
+    ["3:00 PM", "Prism motivational word"],
+    ["5:45 PM", "Low-day call closes at 6 PM"],
+    ["Evening", lowDay ? "Dinner: Aaron (low day)" : "Dinner lead: Cortney, capacity-sized"],
+    ["Evening", "Bath + bedtime together"],
+    ["8:07 PM", "Nightly check-in"],
+    [fmtH(windH) + ":30", "Prism wind-down, bonnet or scarf"]
+  ];
+  const todaysEvents = calEvents().filter(function(e){ return e.date === calSelected; })
+    .sort(function(a,b){ return (a.time||"").localeCompare(b.time||""); });
+  const sched = document.createElement("section");
+  sched.className = "card";
+  sched.innerHTML = '<span class="tag tag-house">schedule</span><h2>Daily schedule</h2>' +
+    timeline.map(function(t){ return '<div class="grocery-item"><span><strong>' + t[0] + '</strong></span><span>' + t[1] + '</span></div>'; }).join("") +
+    (todaysEvents.length ? '<p><strong>Your events</strong></p>' + todaysEvents.map(function(e){ return '<div class="grocery-item"><span><strong>' + (e.time || "Anytime") + '</strong></span><span>' + e.title + '</span></div>'; }).join("") : '');
+  flow.appendChild(sched);
+
+  const cal = document.createElement("section");
+  cal.className = "card";
+  const first = new Date(calCursor.y, calCursor.m, 1);
+  const daysIn = new Date(calCursor.y, calCursor.m + 1, 0).getDate();
+  const startPad = first.getDay();
+  const logDays = {};
+  JSON.parse(localStorage.getItem("housekeeper-log") || "[]").forEach(function(e){ logDays[e.day] = true; });
+  let cells = ["S","M","T","W","T","F","S"].map(function(d){ return '<div class="cal-head">' + d + '</div>'; }).join("");
+  for (let i = 0; i < startPad; i++) cells += '<div></div>';
+  for (let d = 1; d <= daysIn; d++) {
+    const iso = isoOf(calCursor.y, calCursor.m, d);
+    const legacy = calCursor.y + "-" + (calCursor.m+1) + "-" + d;
+    const hasRepair = repairs.some(function(r){ return r.date === iso; });
+    const hasEvent = calEvents().some(function(e){ return e.date === iso; });
+    const hasLog = !!logDays[legacy];
+    const isToday = iso === isoOf(today.getFullYear(), today.getMonth(), today.getDate());
+    cells += '<button class="cal-day' + (isToday ? ' today' : '') + (iso === calSelected ? ' selected' : '') + '" data-date="' + iso + '">' + d +
+      '<span class="cal-dots">' + (hasRepair ? '●' : '') + (hasEvent ? '●' : '') + (hasLog ? '●' : '') + '</span></button>';
+  }
+  cal.innerHTML = '<span class="tag tag-house">calendar</span><h2>' +
+    first.toLocaleDateString(undefined,{month:"long",year:"numeric"}) + '</h2>' +
+    '<div class="row"><button class="ghost" data-cal="prev">Back</button><button class="ghost" data-cal="today">Today</button><button data-cal="next">Next</button></div>' +
+    '<div class="cal-grid">' + cells + '</div>' +
+    '<p>● repair deadline · event · anchors closed that day</p>';
+  cal.querySelector('[data-cal="prev"]').addEventListener("click", function(){
+    calCursor.m--; if (calCursor.m < 0) { calCursor.m = 11; calCursor.y--; } render();
+  });
+  cal.querySelector('[data-cal="next"]').addEventListener("click", function(){
+    calCursor.m++; if (calCursor.m > 11) { calCursor.m = 0; calCursor.y++; } render();
+  });
+  cal.querySelector('[data-cal="today"]').addEventListener("click", function(){
+    calCursor = { y: today.getFullYear(), m: today.getMonth() };
+    calSelected = isoOf(today.getFullYear(), today.getMonth(), today.getDate());
+    render();
+  });
+  cal.querySelectorAll(".cal-day").forEach(function(b){
+    b.addEventListener("click", function(){ calSelected = b.dataset.date; render(); });
+  });
+  flow.appendChild(cal);
+
+  const selDate = new Date(calSelected + "T12:00:00");
+  const detail = document.createElement("section");
+  detail.className = "card";
+  const dayDuties = duties.filter(function(d){ return d.day === selDate.getDay(); });
+  const dayRepairs = repairs.filter(function(r){ return r.date === calSelected; });
+  detail.innerHTML = '<span class="tag tag-both">day</span><h2>' +
+    selDate.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}) + '</h2>' +
+    dayDuties.map(function(d){ return '<p><strong>' + d.title + '</strong> — ' + ownerLabel(ownerOf(d)) + '</p>'; }).join("") +
+    dayRepairs.map(function(r){ return '<p><strong>Repair deadline:</strong> ' + r.title + '. Done: ' + r.done + '</p>'; }).join("") +
+    todaysEvents.map(function(e, i){
+      return '<div class="grocery-item"><span>' + (e.time || "Anytime") + ' · ' + e.title + '</span><button class="ghost" data-del-event="' + e.title.replace(/"/g,"") + '|' + (e.time||"") + '">Delete</button></div>';
+    }).join("") +
+    '<input type="time" id="eventTime" style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.65);font-family:inherit;color:#3c4f7d;margin-top:10px">' +
+    '<input type="text" id="eventTitle" placeholder="Add event for this day...">' +
+    '<div class="row"><button data-act="addEvent">Add event</button></div><p class="status"></p>';
+  detail.querySelector('[data-act="addEvent"]').addEventListener("click", function(){
+    const title = detail.querySelector("#eventTitle").value.trim();
+    if (!title) return;
+    const list = calEvents();
+    list.push({ date: calSelected, time: detail.querySelector("#eventTime").value, title: title });
+    localStorage.setItem("housekeeper-events", JSON.stringify(list));
+    render();
+  });
+  detail.querySelectorAll("[data-del-event]").forEach(function(b){
+    b.addEventListener("click", function(){
+      const parts = b.dataset.delEvent.split("|");
+      const list = calEvents().filter(function(e){
+        return !(e.date === calSelected && e.title === parts[0] && (e.time||"") === parts[1]);
+      });
+      localStorage.setItem("housekeeper-events", JSON.stringify(list));
+      render();
+    });
+  });
+  flow.appendChild(detail);
 }
 
 function renderPrism() {
@@ -1270,7 +1402,7 @@ function renderGate() {
 // ============================================================
 // DECK — swipe navigation, no endless scroll
 // ============================================================
-let deckIndex = 0;
+let deckIndex = savedPlace.deck || 0;
 function deckify() {
   const cards = Array.prototype.slice.call(flow.querySelectorAll(":scope > .card, :scope > .dayhead"));
   if (cards.length < 2) return;
@@ -1292,6 +1424,7 @@ function deckify() {
     deck.style.transform = "translateX(-" + (deckIndex * 100) + "%)";
     Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === deckIndex); });
     nav.querySelector(".deck-count").textContent = (deckIndex + 1) + " / " + cards.length;
+    savePlace();
   }
   nav.querySelector('[data-deck="prev"]').addEventListener("click", function () { deckIndex--; paint(); });
   nav.querySelector('[data-deck="next"]').addEventListener("click", function () { deckIndex++; paint(); });
@@ -1316,7 +1449,8 @@ function render() {
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
   else renderGate();
-  if (view !== "routines") deckify(); // v37: Routines is a reference list, not a deck
+  if (view !== "routines" && !(view === "today" && todaySection === "calendar")) deckify(); // v37: Routines is a reference list, not a deck
+  savePlace();
 }
 
 const personOrder = ["cortney", "aaron", "maven"];
@@ -1376,9 +1510,16 @@ window.addEventListener("beforeinstallprompt", function (e) {
   document.body.appendChild(bar);
   setTimeout(function () { bar.remove(); }, 20000);
 });
+document.querySelectorAll(".dock button").forEach(function (b) {
+  b.classList.toggle("active", b.dataset.view === view);
+});
+window.addEventListener("scroll", function () {
+  localStorage.setItem("housekeeper-scroll", String(window.scrollY));
+}, { passive: true });
 document.body.dataset.theme = localStorage.getItem("housekeeper-theme") || "pearl";
 setTimeout(function(){document.getElementById("splash").classList.add("gone");},900);
 render();
+window.scrollTo(0, parseInt(localStorage.getItem("housekeeper-scroll") || "0", 10));
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   navigator.serviceWorker.register("sw.js").catch(function () {});
 }
