@@ -459,6 +459,15 @@ input, select, textarea { text-align: center !important; }
 .pearl-home { justify-content: flex-start; padding-top: 56px; }
 .home-words { position: static; margin-top: 48px; }
 .pearl-home .orb { width: 208px; height: 208px; }
+
+/* ===== v70: alone, she takes the room ===== */
+.pearl-home { transition: padding .9s ease; }
+.pearl-home .orb { transition: width .9s ease, height .9s ease, box-shadow .9s ease; }
+.pearl-home.alone { padding-top: calc(50dvh - 330px); }
+.pearl-home.alone .orb { width: 300px; height: 300px;
+  box-shadow: 0 70px 150px rgba(122,155,216,.42), 0 0 190px rgba(185,167,230,.55), inset 0 -34px 64px rgba(157,184,232,.35), inset 0 24px 44px rgba(255,255,255,.95) !important; }
+.home-words { transition: opacity .9s ease, transform .9s ease, margin .9s ease; }
+.pearl-home.alone .home-words { margin-top: 0; height: 0; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -1230,7 +1239,7 @@ function renderToday() {
   if (todaySection === "self") {
   const rd = housekeeperRead();
   const pct = Math.round((rd.closed / rd.checks.length) * 100);
-  const home = document.createElement("section"); home.className = "pearl-home";
+  const home = document.createElement("section"); home.className = "pearl-home alone";
   home.innerHTML =
     '<button class="pearl-btn" data-act="wake" aria-label="Wake Prism"><div class="orb"></div></button><div class="home-words">' +
     '<p class="home-date">' + today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}) + '</p>' +
@@ -1246,7 +1255,7 @@ function renderToday() {
     localStorage.setItem("housekeeper-prism","on");
     const line = rd.open.length ? "I'm here, Storm. Next: " + rd.open[0].title + ". " + rd.open[0].sizes[capacity]
       : "I'm here, Storm. All anchors closed. Relief is allowed.";
-    home.querySelector(".home-words").classList.add("shown"); home.querySelector(".status").textContent = ""; speakText(line); clearTimeout(window.__wordsTimer); window.__wordsTimer = setTimeout(function(){ home.querySelector(".home-words").classList.remove("shown"); }, 14000);
+    home.classList.remove("alone"); home.querySelector(".home-words").classList.add("shown"); home.querySelector(".status").textContent = ""; speakText(line); clearTimeout(window.__wordsTimer); window.__wordsTimer = setTimeout(function(){ home.querySelector(".home-words").classList.remove("shown"); home.classList.add("alone"); }, 14000);
     if (navigator.vibrate) navigator.vibrate(18);
   });
   home.querySelectorAll("[data-choice]").forEach(function(b){
