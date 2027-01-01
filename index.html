@@ -1068,11 +1068,23 @@ function setOrb(state) {
     if (state) o.classList.add(state);
   });
 }
+let voicesReady = ("speechSynthesis" in window) && speechSynthesis.getVoices().length > 0;
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener("voiceschanged", function () { voicesReady = true; });
+}
 function speakText(text) {
   if ("speechSynthesis" in window) {
+    const voiceName = localStorage.getItem("housekeeper-voice");
+    if (voiceName && !voicesReady && speechSynthesis.getVoices().length === 0) {
+      let waited = false;
+      const go = function () { if (!waited) { waited = true; voicesReady = true; speakText(text); } };
+      speechSynthesis.addEventListener("voiceschanged", go, { once: true });
+      setTimeout(go, 900);
+      return text;
+    }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const voiceName = localStorage.getItem("housekeeper-voice");
     if (voiceName) {
       const match = speechSynthesis.getVoices().filter(function (v) { return v.name === voiceName; })[0];
       if (match) u.voice = match;
