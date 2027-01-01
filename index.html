@@ -1073,6 +1073,20 @@ if ("speechSynthesis" in window) {
   speechSynthesis.getVoices();
   speechSynthesis.addEventListener("voiceschanged", function () { voicesReady = true; });
 }
+
+// v74: prime the chosen (often online) voice silently on first touch,
+// so the first real sentence is never the robot fallback.
+let voicePrimed = false;
+document.addEventListener("pointerdown", function primeVoice() {
+  if (voicePrimed || !("speechSynthesis" in window)) return;
+  voicePrimed = true;
+  const voiceName = localStorage.getItem("housekeeper-voice");
+  const match = speechSynthesis.getVoices().filter(function (v) { return v.name === voiceName; })[0];
+  const u = new SpeechSynthesisUtterance(" ");
+  if (match) u.voice = match;
+  u.volume = 0; u.rate = 10;
+  speechSynthesis.speak(u);
+}, { once: false });
 function speakText(text) {
   if ("speechSynthesis" in window) {
     const voiceName = localStorage.getItem("housekeeper-voice");
