@@ -535,6 +535,14 @@ body { background: radial-gradient(600px 400px at 15% 10%, rgba(168,196,236,.38)
 @media (max-width: 640px) {
   body { background: linear-gradient(#f8faff, #edf2fd) !important; }
 }
+
+/* ===== v90: segmented bar, even edges ===== */
+.segmented { display: flex !important; padding: 6px 14px !important; }
+.segmented button { flex: 1 1 0 !important; text-align: center !important; padding: 6px 2px !important; }
+
+/* ===== v91: dock cohesive with layout ===== */
+.dock { left: 16px !important; right: 16px !important; transform: none !important; max-width: 560px; margin: 0 auto; bottom: 18px !important; border-radius: 999px !important; padding: 8px 14px !important; justify-content: space-around !important; }
+@media (min-width: 640px) { .dock { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; width: min(560px, calc(100vw - 32px)); } }
 </style>
 </head>
 <body>
