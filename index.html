@@ -1245,7 +1245,7 @@ function render() {
   else if (view === "routines") renderRoutines();
   else if (view === "rooms") renderRooms();
   else renderGate();
-  deckify();
+  if (view !== "routines") deckify(); // v37: Routines is a reference list, not a deck
 }
 
 const personOrder = ["cortney", "aaron", "maven"];
