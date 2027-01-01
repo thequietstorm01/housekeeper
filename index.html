@@ -571,6 +571,10 @@ body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
 /* ===== v97: icons everywhere ===== */
 .card-icon { display: flex; justify-content: center; margin: 2px 0 8px; color: #8fb0e8; }
 .card-icon svg { width: 30px; height: 30px; }
+
+/* ===== v98: content hugs, no empty bottom ===== */
+main { padding-bottom: 118px !important; }
+body { min-height: auto !important; }
 </style>
 </head>
 <body>
@@ -602,7 +606,7 @@ body { background: linear-gradient(#ffffff, #f6f9ff) !important; }
 <div class="set-row"><span>Frost blur</span><input type="range" min="0" max="40" data-set-glass="blur"></div>
 <div class="set-row"><span>Edge light</span><input type="range" min="10" max="100" data-set-glass="edge"></div>
 <div class="set-row"><span>Backup</span><button class="set-toggle" id="setExport">Export</button></div>
-<p style="color:#9db0d4;font-size:12px;margin:16px 0 0">Housekeeper v97 · data lives on this device</p>
+<p style="color:#9db0d4;font-size:12px;margin:16px 0 0">Housekeeper v98 · data lives on this device</p>
 <button class="ghost settings-close" id="settingsClose">Close</button>
 </div></div>
 
@@ -2351,6 +2355,24 @@ document.addEventListener("click", function (e) {
   };
   function pick(t){
     t=t.toLowerCase();
+    if(/portable|data|backup|export|import/.test(t))return P.box;
+    if(/path-only|baseline|door script/.test(t))return P.key;
+    if(/living/.test(t))return P.sofa;
+    if(/closet/.test(t))return P.basket;
+    if(/hallway/.test(t))return P.lamp;
+    if(/face|mirror/.test(t))return P.mirror;
+    if(/hair/.test(t))return P.flower;
+    if(/legs|pressure/.test(t))return P.wave;
+    if(/sensory|downshift|calm|focus/.test(t))return P.cloud;
+    if(/catch|note|capture|head/.test(t))return P.pencil;
+    if(/ledger|week|closed/.test(t))return P.clock;
+    if(/rules|standing/.test(t))return P.shield;
+    if(/brief|insights|glance/.test(t))return P.sun;
+    if(/themes|feel|glass/.test(t))return P.star;
+    if(/tune|voice|sound/.test(t))return P.music;
+    if(/learn|notices|story/.test(t))return P.book;
+    if(/eat|sitting|breakfast/.test(t))return P.cup;
+    if(/check-in|reminder|notification/.test(t))return P.bell;
     if(/water|drink/.test(t))return P.water;
     if(/teeth|brush/.test(t))return P.teeth;
     if(/bonnet|scarf|bedtime|wind|night|sleep/.test(t))return P.moon;
@@ -2371,12 +2393,18 @@ document.addEventListener("click", function (e) {
     return P.sparkle;
   }
   function decorate(){
+    const used = new Set();
+    document.querySelectorAll(".card-icon svg").forEach(function(sv){ used.add(sv.innerHTML); });
+    const pool = Object.values(P);
     document.querySelectorAll(".card").forEach(function(card){
       if(card.querySelector(".card-icon"))return;
       const h=card.querySelector("h2,h3"); if(!h)return;
       if(card.querySelector(".orb"))return;
       const d=document.createElement("div"); d.className="card-icon"; d.setAttribute("aria-hidden","true");
-      d.innerHTML='<svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+pick(h.textContent)+'</svg>';
+      let icon = pick(h.textContent);
+      if (used.has(icon)) { const fresh = pool.filter(function(x){ return !used.has(x); }); if (fresh.length) icon = fresh[0]; }
+      used.add(icon);
+      d.innerHTML='<svg viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>';
       h.parentNode.insertBefore(d,h);
     });
   }
