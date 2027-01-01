@@ -473,6 +473,19 @@ input, select, textarea { text-align: center !important; }
 .orb.speaking { transform: scale(calc(1 + var(--amp) * .05)) !important;
   filter: brightness(calc(1 + var(--amp) * .06)) saturate(calc(1 + var(--amp) * .12)) !important;
   transition: transform .28s ease, filter .28s ease; }
+
+/* ===== v72: color lives inside her ===== */
+.orb::before {
+  background: conic-gradient(from 210deg,
+    rgba(157,184,232,.55), rgba(201,184,236,.5), rgba(244,194,214,.42),
+    rgba(168,230,207,.45), rgba(157,184,232,.55)) !important;
+  filter: blur(14px) saturate(calc(1 + var(--amp) * .8)) hue-rotate(calc(var(--amp) * 40deg));
+  animation: pearlSwirl 26s linear infinite;
+  transition: filter .3s ease;
+}
+.orb.speaking::before { animation-duration: 7s; }
+@keyframes pearlSwirl { from { transform: rotate(0deg) scale(1.05); } to { transform: rotate(360deg) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .orb::before { animation: none; } }
 </style>
 </head>
 <body>
