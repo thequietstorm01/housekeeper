@@ -2168,6 +2168,8 @@ paintQuiet();
 document.querySelectorAll(".dock button").forEach(function (btn) {
   btn.addEventListener("click", function () {
     view = btn.dataset.view;
+    deckIndex = 0;
+    window.scrollTo({ top: 0, behavior: "smooth" });
     document.querySelectorAll(".dock button").forEach(function (b) {
       b.classList.toggle("active", b === btn);
     });
