@@ -2175,7 +2175,7 @@ document.querySelectorAll(".dock button").forEach(function (b) {
 });
 window.addEventListener("scroll", function () {
 }, { passive: true });
-document.body.dataset.theme = localStorage.getItem("housekeeper-theme") || "pearl";
+document.body.dataset.theme = "pearl"; localStorage.setItem("housekeeper-theme","pearl");
 function applyGlass(){
   const a = localStorage.getItem("housekeeper-glass-alpha") || 42;
   const b = localStorage.getItem("housekeeper-glass-blur") || 22;
