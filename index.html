@@ -468,6 +468,11 @@ input, select, textarea { text-align: center !important; }
   box-shadow: 0 70px 150px rgba(122,155,216,.42), 0 0 190px rgba(185,167,230,.55), inset 0 -34px 64px rgba(157,184,232,.35), inset 0 24px 44px rgba(255,255,255,.95) !important; }
 .home-words { transition: opacity .9s ease, transform .9s ease, margin .9s ease; }
 .pearl-home.alone .home-words { margin-top: 0; height: 0; overflow: hidden; }
+
+/* ===== v71: glow, never blink ===== */
+.orb.speaking { transform: scale(calc(1 + var(--amp) * .05)) !important;
+  filter: brightness(calc(1 + var(--amp) * .06)) saturate(calc(1 + var(--amp) * .12)) !important;
+  transition: transform .28s ease, filter .28s ease; }
 </style>
 </head>
 <body>
@@ -1066,7 +1071,7 @@ function speakText(text) {
       const amp = Math.pow(Math.random(), 1.6);
       document.querySelectorAll(".orb").forEach(function (o) { o.style.setProperty("--amp", amp.toFixed(3)); });
     }
-    u.onstart = function () { setOrb("speaking"); driveAmp(); ampTimer = setInterval(driveAmp, 95); };
+    u.onstart = function () { setOrb("speaking"); driveAmp(); ampTimer = setInterval(driveAmp, 240); };
     u.onboundary = function () { driveAmp(); };
     u.onend = function () { if (ampTimer) clearInterval(ampTimer);
       document.querySelectorAll(".orb").forEach(function (o) { o.style.setProperty("--amp", "0"); });
